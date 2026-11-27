@@ -143,11 +143,7 @@ function titleSheet(t) {
   const name = lettering('title', 'beautifulremi', cx, nameY, nameSize, { anchor: 'middle', fill: t.ink });
   // One pencil stroke under the name.
   const ux = cx - nameW / 2 + 6;
-  // It draws itself once when the image loads. The resting state is the full
-  // stroke, so a renderer that ignores CSS animation still shows it.
-  const dash = Math.ceil(nameW + 24);
-  const underline = `<style>@media (prefers-reduced-motion: no-preference){.stroke{animation:draw .9s cubic-bezier(.16,1,.3,1) .25s backwards}}@keyframes draw{from{stroke-dasharray:${dash};stroke-dashoffset:${dash}}to{stroke-dasharray:${dash};stroke-dashoffset:0}}</style>
-<path class="stroke" d="M${n(ux)} ${nameY + 26}c${n(nameW * 0.3)} -7 ${n(nameW * 0.62)} -8 ${n(nameW - 12)} -3" fill="none" stroke="${t.sakura}" stroke-width="5" stroke-linecap="round"/>`;
+  const underline = `<path d="M${n(ux)} ${nameY + 26}c${n(nameW * 0.3)} -7 ${n(nameW * 0.62)} -8 ${n(nameW - 12)} -3" fill="none" stroke="${t.sakura}" stroke-width="5" stroke-linecap="round"/>`;
 
   // Notes column, as on a storyboard: the line spoken, then where we are.
   const nx = 592, nr = W - 40;

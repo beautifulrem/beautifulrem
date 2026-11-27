@@ -27,6 +27,7 @@ const FORBIDDEN = [
   [/(?:xlink:)?href\s*=/i, 'has a link or external reference'],
   [/url\(\s*['"]?(?!#)/i, 'has a url() pointing outside the file'],
   [/@import|@font-face/i, 'imports a stylesheet or font'],
+  [/<style|<animate|@keyframes/i, 'is animated or styled: the first frame must be the finished frame'],
 ];
 
 // Every tag that opens must close, in order. Enough to catch a broken build.
