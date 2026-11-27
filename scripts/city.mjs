@@ -3,6 +3,14 @@
 // street in front with three companions, and a curtain of light crosses the
 // city with it: each week lowers into the ground just before the light arrives
 // and is raised again, day by day, as it passes.
+//
+// Motion follows the usual rules of animation (anticipation before the drop,
+// follow-through after the rise, faster out than in, a secondary glint on the
+// roof a beat after the block lands, the days of a week staggered as a wave).
+//
+// SVG draws in document order and has no depth buffer, so depth is the
+// painter's algorithm: weeks are drawn far to near, and the curtain exists once
+// per week, in between, with only the copy at its current depth visible.
 // The corners carry the year's total, rolling into place, and the last 31 days
 // as a line that draws itself. Pure function of the data.
 
@@ -17,8 +25,11 @@ const PANEL = 240;
 const ROOF = { FIRST_QUARTILE: '#6b3f2f', SECOND_QUARTILE: '#a85c41', THIRD_QUARTILE: C.claude, FOURTH_QUARTILE: '#ffb890' };
 const LAP = 28; // seconds for one walk down the street, celebration included
 const WALK = 0.86; // the share of a lap spent walking
-const SINK = 0.022; // a block takes this share of a lap to go down...
-const RISE = 0.06; // ...and starts back up this far into its own cycle, as the light arrives
+// One block's cycle, in seconds from its start. It lifts a little first
+// (anticipation), drops through the ground fast, waits for the light, then
+// comes up past its height and settles (follow-through). Up takes longer than down.
+const LIFT = 0.14, DOWN = 0.6, LEAD = 1.2, OVER = 1.62, REST = 1.98;
+const DEEP = 8; // walls continue this far below the ground, so a lifted block shows no gap
 
 // A colour mixed towards black.
 const shade = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -39,7 +50,7 @@ export function drawCity(year, { freeze } = {}) {
   // Each kind of block is drawn once, with its front corner at the origin so
   // it can grow from the ground.
   const blocks = () => [...used].map(([id, [roof, h]]) => {
-    return `<g id="${id}"><path d="M0 ${n(-2 * B - h)}L${A} ${n(-B - h)}L0 ${-h}L${-A} ${n(-B - h)}z" fill="${roof}"/><path d="M${-A} ${n(-B - h)}L0 ${-h}V0L${-A} ${-B}z" fill="${shade(roof, 0.66)}"/><path d="M${A} ${n(-B - h)}L0 ${-h}V0L${A} ${-B}z" fill="${shade(roof, 0.44)}"/></g>`;
+    return `<g id="${id}"><path d="M0 ${n(-2 * B - h)}L${A} ${n(-B - h)}L0 ${-h}L${-A} ${n(-B - h)}z" fill="${roof}"/><path d="M${-A} ${n(-B - h)}L0 ${-h}V${DEEP}L${-A} ${n(DEEP - B)}z" fill="${shade(roof, 0.66)}"/><path d="M${A} ${n(-B - h)}L0 ${-h}V${DEEP}L${A} ${n(DEEP - B)}z" fill="${shade(roof, 0.44)}"/></g>`;
   }).join('');
 
   let ground = '';
@@ -52,9 +63,13 @@ export function drawCity(year, { freeze } = {}) {
       if (day.count === 0) continue;
       // The light reaches this week at `arrive`; the days rise one after another along it.
       const arrive = (LAP * WALK * (i + 0.5)) / N + day.weekday * 0.05;
-      bars += `<g transform="translate(${x} ${n(y + 2 * B)})" clip-path="url(#above)"><use class="a bar" style="--h:${tall(day.count)}px;--d:${n(arrive - LAP * RISE)}s" href="#${block(day)}"/></g>`;
+      const h = tall(day.count);
+      bars += `<g transform="translate(${x} ${n(y + 2 * B)})" clip-path="url(#above)"><g class="a bar" style="--h:${h}px;--d:${n(arrive - LEAD)}s"><use href="#${block(day)}"/><use class="a glint" href="#lid" y="${-h}" opacity="0"/></g></g>`;
     }
-    city += bars;
+    // Depth: the curtain is drawn here, after week i and before week i + 1, and
+    // shown only while it stands in week i. Weeks nearer the viewer are drawn
+    // later and so cover it; weeks behind it show through it.
+    city += `${bars}<g class="a walk"><use class="a slot" style="--d:${n((LAP * WALK * (i - 0.5)) / N)}s" href="#veil" opacity="0"/></g>\n`;
   });
 
   // ---- the street: scanner, mascot and companions
@@ -62,7 +77,7 @@ export function drawCity(year, { freeze } = {}) {
   // The curtain stands on the centre line of a week and fades out upwards.
   const c0 = [n(X0 + A / 2), n(Y0 + B / 2)], c1 = [n(X0 + A / 2 - 7 * A), n(Y0 + B / 2 + 7 * B)];
   const CURTAIN = 46;
-  const curtain = `<g class="a walk"><g class="a beam" opacity="0"><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}v${-CURTAIN}L${c0[0]} ${n(c0[1] - CURTAIN)}z" fill="url(#curtain)"/><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}" stroke="${C.cyan}" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
+  const veil = `<g id="veil"><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}v${-CURTAIN}L${c0[0]} ${n(c0[1] - CURTAIN)}z" fill="url(#curtain)"/><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}" stroke="${C.cyan}" stroke-width="1.2" stroke-linecap="round"/></g>`;
   const LANE = 9.2;
   const stand = (k) => [X0 + (k - LANE) * A, Y0 + (k + LANE) * B + B];
   const walker = (shape, k, tint, px, i) => {
@@ -70,7 +85,7 @@ export function drawCity(year, { freeze } = {}) {
     const size = spriteSize(shape, px);
     return `<g class="a hop${shape === CLAWD ? ' cheer' : ''}" style="--d:${n(-i * 0.11)}s">${sprite(shape, n(x - size.w / 2), n(y - size.h), px, tint)}</g>`;
   };
-  const parade = `<g class="a walk" transform="translate(${DX} ${DY})"><g class="a fade">
+  const parade = `<g class="a march" transform="translate(${DX} ${DY})"><g class="a fade">
 ${walker(BOTS.ears, -7.4, C.cyan, 1.25, 3)}${walker(BOTS.blob, -5.3, C.blue, 1.25, 2)}${walker(BOTS.box, -3.2, C.purple, 1.25, 1)}${walker(CLAWD, 0.5, C.claude, 2, 0)}
 </g></g>`;
 
@@ -96,26 +111,39 @@ ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
 <circle class="a ping" cx="${ex}" cy="${ey}" r="2.4" fill="none" stroke="${C.orange}" opacity="0"/>
 <circle cx="${ex}" cy="${ey}" r="2.4" fill="${C.orange}"/>`;
 
-  const defs = `${blocks()}<clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
+  const defs = `${blocks()}${veil}<path id="lid" d="M0 ${n(-2 * B)}L${A} ${-B}L0 0L${-A} ${-B}z" fill="#bfe9ff"/><clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
 <linearGradient id="curtain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></linearGradient>
 <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.claude}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.claude}" stop-opacity="0"/></linearGradient>`;
   const pct = (share) => n(share * 100);
+  const at = (seconds) => n((seconds / LAP) * 100); // a moment of a block's cycle, as a percentage of the lap
+  const STOP = WALK + 0.035; // the parade takes its last steps a little after the light has left
   // A block never changes shape: it is lowered through the ground, which cuts
-  // it off (the clip above), and raised again. Down accelerates, up decelerates.
+  // it off (the clip above), and raised again.
   const css = `.bar{${anim('bar', LAP)}}
-@keyframes bar{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.55,0,.85,.35)}${pct(SINK)}%{transform:translateY(var(--h))}${pct(RISE)}%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.16,1,.3,1)}${pct(RISE + 0.03)}%,100%{transform:translateY(0)}}
+@keyframes bar{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}${at(LIFT)}%{transform:translateY(calc(var(--h)*-.07));animation-timing-function:cubic-bezier(.6,0,.9,.4)}${at(DOWN)}%,${at(LEAD)}%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.16,1,.3,1)}${at(OVER)}%{transform:translateY(calc(var(--h)*-.12));animation-timing-function:cubic-bezier(.4,0,.6,1)}${at(REST)}%,100%{transform:translateY(0)}}
+.glint{animation:glint ${LAP}s ease-out infinite;animation-delay:calc(var(--d,0s) + ${LEAD + 0.22}s - var(--t,0s))}
+@keyframes glint{0%{opacity:0}${at(0.12)}%{opacity:.5}${at(0.75)}%,100%{opacity:0}}
 .walk{${anim('walk', LAP, 'linear infinite')}}
 @keyframes walk{0%{transform:translate(0,0)}${pct(WALK)}%,100%{transform:translate(${DX}px,${DY}px)}}
-.beam{${anim('beam', LAP)}}
-@keyframes beam{0%{opacity:0}1%,${pct(WALK) - 1}%{opacity:1}${pct(WALK)}%,100%{opacity:0}}
+.slot{${anim('slot', LAP, 'steps(1) infinite')}}
+@keyframes slot{0%{opacity:1}${n((WALK / N) * 100)}%{opacity:0}}
+.glow{${anim('glow', LAP)}}
+@keyframes glow{0%{opacity:0}1.5%,${pct(WALK) - 1.5}%{opacity:1}${pct(WALK)}%,100%{opacity:0}}
+.march{${anim('march', LAP, 'linear infinite')}}
+@keyframes march{0%{transform:translate(0,0)}${pct(WALK - 0.06)}%{transform:translate(${n(DX * (1 - 0.06 / WALK))}px,${n(DY * (1 - 0.06 / WALK))}px);animation-timing-function:cubic-bezier(.2,.6,.3,1)}${pct(STOP)}%,100%{transform:translate(${DX}px,${DY}px)}}
 .fade{${anim('fade', LAP)}}
 @keyframes fade{0%{opacity:0}1.2%,96.5%{opacity:1}98.5%,100%{opacity:0}}
 .hop{${anim('hop', 0.44, 'steps(1) infinite')}}
 @keyframes hop{0%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
-.cheer{animation:hop .44s steps(1) infinite,cheer ${LAP}s ease-out infinite;animation-delay:calc(var(--d,0s) - var(--t,0s)),calc(0s - var(--t,0s))}
-@keyframes cheer{0%,${pct(WALK)}%,100%{translate:0 0}${pct(WALK) + 2}%{translate:0 -5px}${pct(WALK) + 4}%{translate:0 0}${pct(WALK) + 6}%{translate:0 -5px}${pct(WALK) + 8}%{translate:0 0}}
+.cheer{animation:hop .44s steps(1) infinite,cheer ${LAP}s infinite;animation-delay:calc(var(--d,0s) - var(--t,0s)),calc(0s - var(--t,0s))}
+@keyframes cheer{0%,${pct(STOP) + 1}%{translate:0 0;animation-timing-function:cubic-bezier(.2,.8,.4,1)}${pct(STOP) + 2}%{translate:0 -6px;animation-timing-function:cubic-bezier(.6,0,.8,.4)}${pct(STOP) + 3}%{translate:0 0;animation-timing-function:cubic-bezier(.2,.8,.4,1)}${pct(STOP) + 4}%{translate:0 -4px;animation-timing-function:cubic-bezier(.6,0,.8,.4)}${pct(STOP) + 5}%,100%{translate:0 0}}
 .happy{${anim('happy', 5, 'steps(1) infinite')}}
 @keyframes happy{0%{opacity:0}62%{opacity:1}96%{opacity:0}}`;
+
+  // The light the curtain throws on the ground, under every block.
+  const g0 = (o) => [n(X0 + A / 2 + o * A), n(Y0 + B / 2 + o * B)];
+  const band = (from, to) => `M${g0(from).join(' ')}L${g0(to).join(' ')}l${n(-7 * A)} ${n(7 * B)}L${n(g0(from)[0] - 7 * A)} ${n(g0(from)[1] + 7 * B)}z`;
+  const glow = `<g class="a walk"><g class="a glow" opacity="0"><path d="${band(-1.6, 0.9)}" fill="${C.cyan}" fill-opacity="0.05"/><path d="${band(-0.6, 0.4)}" fill="${C.cyan}" fill-opacity="0.09"/></g></g>`;
 
   const count = year.total.toLocaleString('en-US');
   return frame({
@@ -126,8 +154,8 @@ ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
     css,
     defs,
     body: `<path d="${ground}" fill="#1f2335" stroke="${C.bg}" stroke-width="0.7"/>
-${city}${curtain}
-${figures}
+${glow}
+${city}${figures}
 ${chart}
 ${parade}`,
     freeze,

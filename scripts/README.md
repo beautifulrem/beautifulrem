@@ -57,7 +57,8 @@ node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regula
 - No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them.
 - Full panels are 794 units wide and cards 394, both at about 1.065 px per unit on a desktop profile, so a line of text is 15 px tall and the whole profile is about 770 px high. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
 - Entrances play once, when the page loads, and then rest: the shell typing, numbers rolling in, rings and the line chart drawing. Only ambient motion repeats: the cursor, a few twinkling dots, the walk through the city. No running lights.
-- In the city a block never changes shape. It is lowered through the ground, which clips it, and raised again; going down accelerates, coming up decelerates, and the days of a week follow one another by 50 ms.
+- In the city a block never changes shape. It is lowered through the ground, which clips it, and raised again: a small lift before the drop, a fast drop, a slower rise that overshoots and settles, then a glint on the roof. The days of a week follow one another by 50 ms.
+- Depth in the city is the painter's algorithm, because SVG has no depth buffer: weeks are drawn far to near and the curtain of light exists once per week, in between, with only the copy at its current depth visible. Blocks nearer the viewer cover it; blocks behind show through it.
 
 ## Credits
 
