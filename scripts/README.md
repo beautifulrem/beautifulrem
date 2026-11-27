@@ -46,3 +46,4 @@ GH_TOKEN=$(gh auth token) node scripts/render.mjs --freeze=5 --out=/tmp/stills
 
 - GitHub disables scheduled workflows after 60 days without repository activity. If the Monday run stops, re-enable it under Actions.
 - A committed SVG can take about five minutes to refresh on the profile page.
+- GitHub assigns each contribution to a day in the timezone of whoever asks. The workflow asks in UTC; a run from your own machine uses your timezone and can move a few cells by one day. Both are correct; the workflow's version is the one that stays.
