@@ -8,7 +8,7 @@ export const OWNER = 'beautifulrem';
 export const CUTS = [
   { name: 'tower', sketch: 'tower', pencil: 'peach' },
   { name: 'forge-neo-remi', sketch: 'forge', pencil: 'lavender' },
-  { name: 'iwara-search', sketch: 'iwara', pencil: 'coral' },
+  { name: 'iwara-search', sketch: 'iwara', pencil: 'mint' },
   { name: 'pi-sakura-cyberdeck', sketch: 'sakura', pencil: 'sakura' },
 ];
 

@@ -81,9 +81,10 @@ for (const [, target] of readme.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)) {
 
 // ---- colour ----------------------------------------------------------------
 
-// Lettering must reach 4.5:1 on its sheet; line work and large numerals 3:1.
+// Lettering must reach 4.5:1 on its sheet; pencil lines and large numerals 3:1.
+// The printed frame is a guide and carries no information, so it is not tested.
 const TEXT = ['ink', 'soft'];
-const LINE = ['guide', 'peach', 'lavender', 'coral', 'sakura'];
+const LINE = ['peach', 'lavender', 'mint', 'sakura'];
 for (const [mode, t] of Object.entries(THEMES)) {
   for (const key of TEXT) if (contrast(t[key], t.paper) < 4.5) fail(`${mode} sheet: ${key} is ${contrast(t[key], t.paper).toFixed(2)}:1 on paper, needs 4.5`);
   for (const key of LINE) if (contrast(t[key], t.paper) < 3) fail(`${mode} sheet: ${key} is ${contrast(t[key], t.paper).toFixed(2)}:1 on paper, needs 3`);

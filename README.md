@@ -12,11 +12,11 @@ Two big projects: a Mac app that supervises coding agents and checks their work 
 
 **1 · [tower](https://github.com/beautifulrem/tower)**<br>
 A macOS app for running several coding agents at once. Each one gets a goal with acceptance criteria and its own sandbox, and Tower re-runs those criteria itself, in a clean checkout, before anything shows green.<br>
-<sub>Rust, Tauri 2, SolidJS · <!-- figures:tower -->614 stars · 97 forks · no release yet<!-- /figures --></sub>
+<sub>Rust, Tauri 2, SolidJS · <!-- figures:tower -->616 stars · 97 forks<!-- /figures --></sub>
 
 **2 · [forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)**<br>
 Stable Diffusion WebUI Forge Neo with the Gradio UI removed and a React one written in its place. It adds a persistent job queue and a REST API, and targets Anima, an anime model family, before anything else. The inference runtime is still shared with upstream.<br>
-<sub>Python, FastAPI, React 19 · <!-- figures:forge-neo-remi -->604 stars · 99 forks · no release yet<!-- /figures --></sub>
+<sub>Python, FastAPI, React 19 · <!-- figures:forge-neo-remi -->607 stars · 99 forks<!-- /figures --></sub>
 
 **3 · [iwara-search](https://github.com/beautifulrem/iwara-search)**<br>
 A self-hosted metadata index and boolean search for Oreno3D, an index of Iwara videos (adult content), on a single SQLite file. FTS5's trigram index cannot match fewer than three characters, so a second index handles one- and two-character CJK queries.<br>
@@ -33,9 +33,9 @@ Six hackathon builds in 2026: [zeceipt](https://github.com/beautifulrem/zeceipt)
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/timesheet-dark.svg">
-  <img src="assets/timesheet-light.svg" width="100%" alt="A timesheet of the last twelve months, one row per project, with rows for hackathon builds and upstream patches.">
+  <img src="assets/timesheet-light.svg" width="100%" alt="A timesheet with one row per project and rows for hackathon builds and upstream patches. The caption below explains the marks.">
 </picture></p>
 
-<sub>The last twelve months: a line from the day each repository was created to its last push, a tick for every release, a dot for every patch merged upstream. Lines, ticks, dots and figures were read from the GitHub API on <!-- figures:date -->2026-11-27<!-- /figures --> by [a script](scripts/update-figures.mjs). Everything else is my own claim.</sub>
+<sub><!-- figures:window -->March to November 2026<!-- /figures -->: a line from the day each repository was created to its last push, a tick for every release, a ring for every hackathon build, a dot for every patch merged upstream. All of it, and the figures above, was read from the GitHub API on <!-- figures:date -->2026-11-27<!-- /figures --> by [a script](scripts/update-figures.mjs). Everything else is my own claim.</sub>
 
 <sub>简体中文文档：[tower](https://github.com/beautifulrem/tower/blob/main/README.zh-CN.md) · [forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi/blob/remi/README.zh-CN.md) · [iwara-search](https://github.com/beautifulrem/iwara-search/blob/main/README.zh-CN.md) · [pi-sakura-cyberdeck](https://github.com/beautifulrem/pi-sakura-cyberdeck/blob/main/README.zh-CN.md)</sub>
