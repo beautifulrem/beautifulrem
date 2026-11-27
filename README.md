@@ -1,22 +1,17 @@
-<p><img src="assets/deck.svg" width="100%" alt="beautifulremi. A terminal: whoami prints “Hey, where am I?”; ls work/ lists tower, forge-neo-remi, iwara-search, pi-sakura-cyberdeck."></p>
+<p align="center"><img src="assets/deck.svg" width="100%" alt="beautifulremi. A terminal: whoami prints “vibe coding toward the apocalypse.”; ls work/ lists tower, forge-neo-remi, pi-sakura-cyberdeck, iwara-search and more."></p>
 
-<p><img src="assets/agents.svg" width="100%" alt="Four coding agents under supervision, looping through running, says done, re-running checks, verified. One is held: needs you."></p>
+<p align="center">
+<a href="https://github.com/beautifulrem/tower"><img src="assets/card-tower.svg" width="419" alt="tower: Goal-first agent systems. Agent Systems."></a>
+<a href="https://github.com/beautifulrem/forge-neo-remi"><img src="assets/card-forge-neo-remi.svg" width="419" alt="forge-neo-remi: Image generation workspace. Generative AI."></a>
+<a href="https://github.com/beautifulrem/pi-sakura-cyberdeck"><img src="assets/card-pi-sakura-cyberdeck.svg" width="419" alt="pi-sakura-cyberdeck: Developer agent experience. Developer Tools."></a>
+<a href="https://github.com/beautifulrem/iwara-search"><img src="assets/card-iwara-search.svg" width="419" alt="iwara-search: Search and discovery. Information Retrieval."></a>
+</p>
 
-**[tower](https://github.com/beautifulrem/tower)** <code>rust</code> <code>★&nbsp;<!-- n:tower -->632<!-- /n --></code><br>
-<samp>runs coding agents by goal. re-checks their work before anything turns green.</samp>
+<p align="center">
+<img src="assets/overview.svg" width="419" alt="Overview: stars, commits in the last year, pull requests, repositories and followers, with the share of pull requests merged.">
+<img src="assets/languages.svg" width="419" alt="Languages by bytes across public repositories.">
+</p>
 
-**[forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)** <code>python</code> <code>★&nbsp;<!-- n:forge-neo-remi -->633<!-- /n --></code><br>
-<samp>forge neo without gradio. react ui, job queue, rest api. anima first.</samp>
+<p align="center"><img src="assets/city.svg" width="100%" alt="The last year of contributions drawn as a city of blocks, one per day. Claude's mascot walks the street in front, smiling."></p>
 
-**[iwara-search](https://github.com/beautifulrem/iwara-search)** <code>python</code> <code>★&nbsp;<!-- n:iwara-search -->467<!-- /n --></code> <code>nsfw&nbsp;index</code><br>
-<samp>boolean search on one sqlite file. cjk down to one character.</samp>
-
-**[pi-sakura-cyberdeck](https://github.com/beautifulrem/pi-sakura-cyberdeck)** <code>typescript</code> <code>★&nbsp;<!-- n:pi-sakura-cyberdeck -->38<!-- /n --></code><br>
-<samp>a pastel theme pack for the pi coding agent. zero runtime deps.</samp>
-
-<p><img src="assets/year.svg" width="100%" alt="The contribution calendar of the last year, with Claude's mascot walking along underneath."></p>
-
-<samp>upstream</samp> [AiNiee ×6](https://github.com/NEKOparapa/AiNiee/pulls?q=is%3Apr+author%3Abeautifulrem+is%3Amerged) · [Anima-Standalone-Trainer ×2](https://github.com/gazingstars123/Anima-Standalone-Trainer/pulls?q=is%3Apr+author%3Abeautifulrem+is%3Amerged) · [forge-classic](https://github.com/Haoming02/sd-webui-forge-classic/pull/1381) · [Kaku](https://github.com/tw93/Kaku/pull/282) · [Pake](https://github.com/tw93/Pake/pull/967)<br>
-<samp>paper</samp> [doi:10.3233/FAIA261107](https://doi.org/10.3233/FAIA261107)
-
-<sub><samp>synced <!-- n:date -->2026-11-27<!-- /n --> · drawn by <a href="scripts/render.mjs">render.mjs</a></samp></sub>
+<p align="center"><img src="assets/interests.svg" width="100%" alt="Research interests: LLM Agents, Agent Infrastructure, Machine Learning, Generative AI."></p>

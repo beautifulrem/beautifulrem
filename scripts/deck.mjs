@@ -1,25 +1,12 @@
-// The header: the name on a dot-matrix display with a light sweeping across
-// it, and a shell that types two commands. Static data, no dependencies.
+// The header: the name on a dot-matrix display built from Gohu's own bitmaps,
+// a light sweeping across it, and a shell that types two commands.
+// Static data, no dependencies.
 
-import { CUTS } from './config.mjs';
-import { CLAWD, WALK_CSS, W, anim, n, panel, pixels, sprite, spriteSize, text, textWidth } from './kit.mjs';
+import { MOTTO, PROJECTS } from './config.mjs';
+import { CH, CW, FULL, anim, frame, glyph, n, text, textWidth } from './kit.mjs';
 import { C } from './palette.mjs';
 
 const NAME = 'BEAUTIFULREMI';
-
-// 5 x 7 dot-matrix capitals, only the ones the name needs.
-const FONT = {
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
-  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
-  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
-  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
-  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-};
 
 // Small deterministic generator, so the twinkling dots never move between builds.
 function seeded(seed) {
@@ -28,110 +15,104 @@ function seeded(seed) {
 }
 
 export function drawDeck({ freeze } = {}) {
-  // ---- dot-matrix band
-  const P = 7.4;
-  const COLS = 79, ROWS = 9;
-  const gx = (W - COLS * P) / 2, gy = 40;
+  // ---- dot-matrix band: one dot per pixel of the font
+  const bitmaps = [...NAME].map(glyph);
+  const inked = bitmaps.flatMap((rows) => rows.map((row, r) => (row.includes('X') ? r : -1)).filter((r) => r >= 0));
+  const r0 = Math.min(...inked), r1 = Math.max(...inked);
+  const P = 5;
+  const COLS = NAME.length * CW, ROWS = r1 - r0 + 3;
+  const gx = (FULL - COLS * P) / 2, gy = 31;
   const at = (col, row) => [n(gx + (col + 0.5) * P), n(gy + (row + 0.5) * P)];
 
   const lit = new Set();
-  const startCol = Math.round((COLS - (NAME.length * 6 - 1)) / 2);
-  [...NAME].forEach((ch, i) => {
-    FONT[ch].forEach((line, r) => {
-      [...line].forEach((cell, c) => {
-        if (cell === '#') lit.add(`${startCol + i * 6 + c},${r + 1}`);
-      });
-    });
+  bitmaps.forEach((rows, i) => {
+    for (let r = r0; r <= r1; r++) [...rows[r]].forEach((cell, c) => cell === 'X' && lit.add(`${i * CW + c},${r - r0 + 1}`));
   });
   const dots = [...lit].map((key) => {
     const [cx, cy] = at(...key.split(',').map(Number));
-    return `<circle cx="${cx}" cy="${cy}" r="2.7"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="1.9"/>`;
   }).join('');
 
-  const random = seeded(7);
+  const random = seeded(11);
   let twinkle = '';
-  for (let made = 0; made < 26; ) {
+  for (let made = 0; made < 30; ) {
     const col = Math.floor(random() * COLS), row = Math.floor(random() * ROWS);
     if (lit.has(`${col},${row}`)) continue;
     const [cx, cy] = at(col, row);
-    twinkle += `<circle class="a tw" style="--d:${n(-random() * 4)}s" cx="${cx}" cy="${cy}" r="1.6" fill="${made % 3 ? C.blue : C.cyan}" opacity="0.5"/>`;
+    twinkle += `<circle class="a tw" style="--d:${n(-random() * 4)}s" cx="${cx}" cy="${cy}" r="1.2" fill="${made % 3 ? C.blue : C.cyan}" opacity="0.45"/>`;
     made++;
   }
 
-  const band = `<defs>
-<pattern id="grid" x="${n(gx)}" y="${gy}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="1.2" fill="${C.line}"/></pattern>
-<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${n(gx)}" y1="0" x2="${n(W - gx)}" y2="0"><stop offset="0" stop-color="${C.claude}"/><stop offset="0.55" stop-color="${C.orange}"/><stop offset="1" stop-color="${C.yellow}"/></linearGradient>
+  const bandH = ROWS * P;
+  const defs = `<pattern id="grid" x="${n(gx)}" y="${gy}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="0.85" fill="${C.line}"/></pattern>
+<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${n(gx)}" y1="0" x2="${n(FULL - gx)}" y2="0"><stop offset="0" stop-color="${C.claude}"/><stop offset="0.55" stop-color="${C.orange}"/><stop offset="1" stop-color="${C.yellow}"/></linearGradient>
 <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="lit"><g fill="#fff">${dots}</g></mask>
-</defs>
-<rect x="${n(gx)}" y="${gy}" width="${n(COLS * P)}" height="${n(ROWS * P)}" fill="url(#grid)"/>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0.07"/></linearGradient>
+<mask id="lit"><g fill="#fff">${dots}</g></mask>`;
+  const band = `<rect x="${n(gx)}" y="${gy}" width="${COLS * P}" height="${bandH}" fill="url(#grid)"/>
 ${twinkle}
-<g fill="url(#name)">${dots}</g>
-<g mask="url(#lit)"><rect class="a sweep" x="-110" y="${gy}" width="110" height="${n(ROWS * P)}" fill="url(#shine)" transform="translate(-200 0)"/></g>`;
+<g fill="url(#name)" filter="url(#glow)">${dots}</g>
+<g mask="url(#lit)"><rect class="a sweep" x="-90" y="${gy}" width="90" height="${bandH}" fill="url(#shine)" transform="translate(-200 0)"/></g>`;
 
   // ---- shell
-  const SIZE = 16, LH = 25, X = 28, TX = X + 18;
-  const y = (line) => 136 + line * LH;
-  const CH = SIZE * 0.6;
+  const X = 22, TX = X + CW * 2, LH = 19;
+  const y = (line) => gy + bandH + 12 + line * LH;
   const T = 12;
   const pct = (t) => n((t / T) * 100);
   const cmd1 = 'whoami', cmd2 = 'ls work/';
-  const chevron = (line, cls = '') => `<path${cls ? ` class="a ${cls}"` : ''} d="M${X} ${y(line) - 11}l6 5.5l-6 5.5" fill="none" stroke="${C.claude}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 1}" y="${y(line) - 16}" width="${n(textWidth(s, SIZE) + 2)}" height="23" fill="${C.bg}" transform="translate(${n(textWidth(s, SIZE) + 2)} 0)"/>`;
+  const prompt = (line, cls) => text(X, y(line), '>', { fill: C.claude, cls });
+  const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 0.5}" y="${y(line)}" width="${textWidth(s) + 1}" height="${CH}" fill="${C.bg}" transform="translate(${textWidth(s) + 1} 0)"/>`;
 
-  // The listing uses the four project names, each in a colour of its own.
-  const tints = [C.claude, C.purple, C.cyan, C.green];
   let lx = X;
-  const listing = CUTS.map((cut, i) => {
-    const out = text(lx, y(3), cut.name, { size: SIZE, fill: tints[i] });
-    lx += textWidth(cut.name, SIZE) + CH * 2;
+  const listing = [...PROJECTS.map((p) => [p.name, p.tint]), ['....', C.comment]].map(([word, fill]) => {
+    const out = text(lx, y(3), word, { fill });
+    lx += textWidth(word) + CW * 2;
     return out;
   }).join('');
+  if (lx - CW * 2 > FULL - X) throw new Error('The project listing is wider than the shell');
 
-  const shell = `${chevron(0)}
-<g class="a s0">${text(TX, y(0), cmd1, { size: SIZE })}</g>${cover(0, cmd1, 'type1')}
-<g class="a s1">${text(X, y(1), 'Hey, where am I?', { size: SIZE, fill: C.yellow })}</g>
-${chevron(2, 's2')}
-<g class="a s2">${text(TX, y(2), cmd2, { size: SIZE })}</g>${cover(2, cmd2, 'type2')}
+  const shell = `${prompt(0)}
+<g class="a s0">${text(TX, y(0), cmd1)}</g>${cover(0, cmd1, 'type1')}
+<g class="a s1">${text(X, y(1), MOTTO, { fill: C.yellow })}</g>
+${prompt(2, 'a s2')}
+<g class="a s2">${text(TX, y(2), cmd2)}</g>${cover(2, cmd2, 'type2')}
 <g class="a s3">${listing}</g>
-${chevron(4, 's4')}
-<g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0) - 14.5}" width="${n(CH)}" height="18.5" fill="${C.claude}"/></g>`;
+${prompt(4, 'a s4')}
+<g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0)}" width="${CW}" height="${CH}" fill="${C.claude}"/></g>`;
 
-  // Claude's mascot keeps the shell company: it shuffles its feet and blinks.
-  const PX = 5;
-  const mx = W - 36 - spriteSize(CLAWD, PX).w, my = y(0) - 21;
-  const mascot = `<g class="a idle">${sprite(CLAWD, mx, my, PX, C.claude)}<g class="a wink" opacity="0">${pixels(CLAWD.body, mx, my, PX, C.claude, 'o')}</g></g>`;
+  const height = y(4) + CH + 12;
+  // A faint beam drifting down the screen, as on a tube.
+  const scan = `<rect class="a scan" x="1" y="23" width="${FULL - 2}" height="14" fill="url(#beam)" opacity="0"/>`;
 
-  const w1 = n(textWidth(cmd1, SIZE) + 2), w2 = n(textWidth(cmd2, SIZE) + 2);
+  const w1 = textWidth(cmd1) + 1, w2 = textWidth(cmd2) + 1;
   const show = (name, t) => `@keyframes ${name}{0%,${n(pct(t) - 0.01)}%{opacity:0}${pct(t)}%,95%{opacity:1}97%,100%{opacity:0}}`;
-  const css = `${WALK_CSS}
-.idle{${anim('idle', 1, 'steps(1) infinite')}}
-@keyframes idle{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.wink{${anim('wink', 4.6, 'steps(1) infinite')}}
-@keyframes wink{0%,100%{opacity:0}46%{opacity:1}49%{opacity:0}}
-.sweep{${anim('sweep', 6, 'cubic-bezier(.4,0,.2,1) infinite')}}
-@keyframes sweep{0%{transform:translateX(-20px)}45%,100%{transform:translateX(${W + 130}px)}}
+  const css = `.sweep{${anim('sweep', 5, 'cubic-bezier(.4,0,.2,1) infinite')}}
+@keyframes sweep{0%{transform:translateX(-20px)}50%,100%{transform:translateX(${FULL + 110}px)}}
 .tw{${anim('tw', 4, 'ease-in-out infinite')}}
-@keyframes tw{0%,100%{opacity:.12}50%{opacity:.9}}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.95}}
+.scan{opacity:1;${anim('scan', 7, 'linear infinite')}}
+@keyframes scan{from{transform:translateY(-14px)}to{transform:translateY(${height}px)}}
 .blink{${anim('blink', 1.1, 'steps(1) infinite')}}
 @keyframes blink{0%{opacity:1}55%{opacity:0}}
 .type1{${anim('type1', T)}}
-@keyframes type1{0%,${pct(0.8)}%{transform:translateX(0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.7)}%,96%{transform:translateX(${w1}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
+@keyframes type1{0%,${pct(0.6)}%{transform:translateX(0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.5)}%,96%{transform:translateX(${w1}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
 .type2{${anim('type2', T)}}
-@keyframes type2{0%,${pct(3.1)}%{transform:translateX(0);animation-timing-function:steps(${cmd2.length},end)}${pct(4.3)}%,96%{transform:translateX(${w2}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
+@keyframes type2{0%,${pct(2.9)}%{transform:translateX(0);animation-timing-function:steps(${cmd2.length},end)}${pct(4.1)}%,96%{transform:translateX(${w2}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
 .s0{${anim('s0', T)}}
 @keyframes s0{0%,95%{opacity:1}97%,100%{opacity:0}}
 .s1{${anim('s1', T)}}.s2{${anim('s2', T)}}.s3{${anim('s3', T)}}.s4{${anim('s4', T)}}
-${show('s1', 2.1)}${show('s2', 2.7)}${show('s3', 4.7)}${show('s4', 5.3)}
+${show('s1', 1.9)}${show('s2', 2.5)}${show('s3', 4.5)}${show('s4', 5.1)}
 .cursor{${anim('cursor', T)}}
-@keyframes cursor{0%,${pct(0.8)}%{transform:translate(0,0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.7)}%{transform:translate(${n(cmd1.length * CH)}px,0);animation-timing-function:steps(1,end)}${pct(2.7)}%,${pct(3.1)}%{transform:translate(0,${2 * LH}px);animation-timing-function:steps(${cmd2.length},end)}${pct(4.3)}%{transform:translate(${n(cmd2.length * CH)}px,${2 * LH}px);animation-timing-function:steps(1,end)}${pct(5.3)}%,96%{transform:translate(0,${4 * LH}px);animation-timing-function:steps(1,end)}100%{transform:translate(0,0)}}`;
+@keyframes cursor{0%,${pct(0.6)}%{transform:translate(0,0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.5)}%{transform:translate(${cmd1.length * CW}px,0);animation-timing-function:steps(1,end)}${pct(2.5)}%,${pct(2.9)}%{transform:translate(0,${2 * LH}px);animation-timing-function:steps(${cmd2.length},end)}${pct(4.1)}%{transform:translate(${cmd2.length * CW}px,${2 * LH}px);animation-timing-function:steps(1,end)}${pct(5.1)}%,96%{transform:translate(0,${4 * LH}px);animation-timing-function:steps(1,end)}100%{transform:translate(0,0)}}`;
 
-  return panel({
-    height: y(4) + 20,
+  return frame({
+    width: FULL,
+    height,
     title: 'remi@hong-kong: ~',
-    label: `beautifulremi. A terminal: whoami prints “Hey, where am I?”; ls work/ lists ${CUTS.map((cut) => cut.name).join(', ')}.`,
+    label: `beautifulremi. A terminal: whoami prints “${MOTTO}”; ls work/ lists ${PROJECTS.map((p) => p.name).join(', ')} and more.`,
     css,
-    body: `${band}\n${shell}\n${mascot}`,
+    defs,
+    body: `${band}\n${shell}\n${scan}`,
     freeze,
   });
 }

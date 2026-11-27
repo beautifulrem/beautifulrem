@@ -1,16 +1,20 @@
 # Maintaining the profile
 
-The profile is `README.md` plus three animated SVG panels in `assets/`. All of it is drawn by the scripts here. Nothing is loaded from a third-party service and there is nothing to install.
+The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. All of them are drawn by the scripts here. Nothing is loaded from a third-party service and there is nothing to install.
 
-| File | What it is |
+| File | What it draws |
 |---|---|
-| `render.mjs` | Reads GitHub, draws the panels, refreshes the star counts in `README.md` |
-| `deck.mjs` | Header: the name on a dot-matrix display, a shell typing two commands, the mascot |
-| `agents.mjs` | Four agents looping through running → says done → re-running checks → verified |
-| `grid.mjs` | The contribution calendar with the mascot walking underneath |
-| `kit.mjs` | Window frame, monospace text, pixel art, sprites, animation plumbing |
+| `render.mjs` | Reads GitHub and writes every panel |
+| `deck.mjs` | Header: the name on a dot-matrix display, a shell typing two commands |
+| `card.mjs` | One project card; four are made |
+| `stats.mjs` | Overview (rolling figures, share of pull requests merged) and the language ring |
+| `city.mjs` | The contribution year as isometric blocks, the mascot and companions walking past, the year's total, the last 31 days |
+| `interests.mjs` | Research interests as chips beside a small network |
+| `kit.mjs` | Frame, Gohu text, rolling numbers, border lights, sprites, animation plumbing |
+| `icons.mjs` | The Octicons in use |
+| `gohu.json` | GohuFont uni14 as 8 × 14 bitmaps |
 | `palette.mjs` | Tokyo Night plus Claude's orange |
-| `config.mjs` | The account and the four projects |
+| `config.mjs` | The account, the motto, the four projects, the interests |
 | `check.mjs` | Fails if a panel could not render on github.com |
 
 ## Redraw
@@ -23,27 +27,45 @@ GH_TOKEN=$(gh auth token) npm run render
 npm run check
 ```
 
-`render` reads star counts and the public contribution calendar, and writes only what changed. If a request fails it writes nothing. The `render` workflow runs the same command every Monday.
+`render` reads stars, followers, pull requests, language sizes and the public contribution calendar, and writes only what changed. If a request fails it writes nothing. The `render` workflow runs the same command every Monday.
 
 To look at a moment of the animation as a still:
 
 ```bash
-GH_TOKEN=$(gh auth token) node scripts/render.mjs --freeze=5 --out=/tmp/stills
+GH_TOKEN=$(gh auth token) node scripts/render.mjs --freeze=9 --out=/tmp/stills
+```
+
+## Change what it says
+
+Edit `config.mjs` (motto, projects, interests) and redraw. If a panel is added or renamed, list it in `README.md`; `check` fails when a panel is drawn but not shown.
+
+## The font
+
+Every letter is GohuFont uni14. An SVG shown as an image cannot load a font, and visitors do not have Gohu installed, so the glyphs are stored as bitmaps in `gohu.json` and drawn. Zpix is the fallback for Chinese; no panel has Chinese text yet, so it is not embedded. To add characters:
+
+```bash
+npm install --no-save opentype.js
+```
+
+```bash
+node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regular.ttf
 ```
 
 ## Rules the panels follow
 
 - Animation sits behind `prefers-reduced-motion`. With motion off, every panel rests fully drawn.
-- No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them. Text uses the system monospace font on a fixed character grid.
-- Each panel is 640 units wide so its text stays legible when the README column narrows to 293 px on a phone.
+- No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them.
+- Full panels are 564 units wide and cards 276, both at 1.5 px per unit on a desktop profile. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
 
 ## Credits
 
 - Colours: [Tokyo Night](https://github.com/folke/tokyonight.nvim).
+- Font: [GohuFont](https://font.gohu.org/) by Hugo Chargois, WTFPL.
+- Icons: [Octicons](https://github.com/primer/octicons) by GitHub, MIT.
 - The mascot is Claude's, redrawn as pixels from the Claude Code welcome screen. It belongs to Anthropic. This profile is not affiliated with or endorsed by Anthropic.
 
 ## Notes
 
 - GitHub disables scheduled workflows after 60 days without repository activity. If the Monday run stops, re-enable it under Actions.
 - A committed SVG can take about five minutes to refresh on the profile page.
-- GitHub assigns each contribution to a day in the timezone of whoever asks. The workflow asks in UTC; a run from your own machine uses your timezone and can move a few cells by one day. Both are correct; the workflow's version is the one that stays.
+- GitHub assigns each contribution to a day in the timezone of whoever asks. The workflow asks in UTC; a run from your own machine uses your timezone and can move a few blocks by one day. Both are correct; the workflow's version is the one that stays.

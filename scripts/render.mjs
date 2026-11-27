@@ -1,29 +1,26 @@
-// Draws the three panels in assets/ and refreshes the numbers in README.md.
-// No dependencies; needs Node 20 or newer and a GitHub token.
+// Reads GitHub and draws every panel in assets/. No dependencies; needs
+// Node 20 or newer and a GitHub token.
 //
 //   GH_TOKEN=$(gh auth token) node scripts/render.mjs    write whatever changed
 //   node scripts/render.mjs --dry-run                    print what was read, write nothing
 //   node scripts/render.mjs --freeze=5 --out=DIR         stills at second 5, for previews
 //
-// README.md marks each number like this:
-//
-//   <!-- n:tower -->615<!-- /n -->       stars of a project
-//   <!-- n:date -->2026-11-28<!-- /n -->  the day the numbers last changed
-//
 // Rules:
 //   - Only public facts are read. A private repository is refused.
 //   - If any request fails, the script exits non-zero and nothing is written:
-//     the last panels and numbers stay in place.
+//     the last panels stay in place.
 //   - A run with nothing new leaves every file byte-for-byte identical, so
 //     nothing is committed.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drawAgents } from './agents.mjs';
-import { CUTS, OWNER } from './config.mjs';
+import { drawCard } from './card.mjs';
+import { drawCity } from './city.mjs';
+import { LANGUAGE_TINTS, OWNER, PROJECTS } from './config.mjs';
 import { drawDeck } from './deck.mjs';
-import { drawGrid } from './grid.mjs';
+import { drawInterests } from './interests.mjs';
+import { drawLanguages, drawOverview } from './stats.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -50,34 +47,67 @@ async function github(path, init = {}) {
 
 // ---- read. A failure anywhere here throws before anything is written. ------
 
-const numbers = new Map();
-for (const { name } of CUTS) {
-  const repo = await github(`/repos/${OWNER}/${name}`);
-  if (repo.private) throw new Error(`${name} is private; refusing to publish anything about it`);
-  numbers.set(name, repo.stargazers_count.toLocaleString('en-US'));
-}
+const user = await github(`/users/${OWNER}`);
+const repos = (await github(`/users/${OWNER}/repos?per_page=100&type=owner`)).filter((repo) => !repo.private);
+if (repos.length === 100) throw new Error('More than 100 repositories: add paging');
+const own = repos.filter((repo) => !repo.fork);
 
-// The calendar as the profile page shows it: one level per day, no counts.
-// The range is pinned to whole UTC days so every token sees the same weeks.
+const stars = new Map(repos.map((repo) => [repo.name, repo.stargazers_count]));
+for (const { name } of PROJECTS) if (!stars.has(name)) throw new Error(`${name} is not a public repository of ${OWNER}`);
+
+// Languages by bytes, summed over the repositories that are not forks.
+const bytes = new Map();
+for (const repo of own) {
+  for (const [name, size] of Object.entries(await github(`/repos/${OWNER}/${repo.name}/languages`))) bytes.set(name, (bytes.get(name) ?? 0) + size);
+}
+const allBytes = [...bytes.values()].reduce((a, b) => a + b, 0);
+const ranked = [...bytes].sort((a, b) => b[1] - a[1]);
+const shown = ranked.slice(0, LANGUAGE_TINTS.length - 1).map(([name, size]) => ({ name, share: size / allBytes }));
+const languages = [...shown, { name: 'other', share: 1 - shown.reduce((sum, lang) => sum + lang.share, 0) }];
+
+const merged = await github(`/search/issues?q=${encodeURIComponent(`author:${OWNER} type:pr is:merged is:public`)}&per_page=1`);
+const opened = await github(`/search/issues?q=${encodeURIComponent(`author:${OWNER} type:pr is:public`)}&per_page=1`);
+
+// The calendar as the profile page shows it. The range is pinned to whole UTC
+// days; GitHub still assigns each contribution to a day in the asker's timezone.
 const to = new Date(new Date().toISOString().slice(0, 10) + 'T23:59:59Z');
 const from = new Date(to.getTime() - 364 * 86_400_000);
 from.setUTCHours(0, 0, 0, 0);
-const query = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){contributionCalendar{totalContributions weeks{contributionDays{weekday contributionLevel}}}}}}`;
+const query = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){totalCommitContributions contributionCalendar{totalContributions weeks{contributionDays{weekday contributionLevel contributionCount}}}}}}`;
 const answer = await github('/graphql', { method: 'POST', body: JSON.stringify({ query, variables: { login: OWNER, from: from.toISOString(), to: to.toISOString() } }) });
 if (answer.errors || !answer.data?.user) throw new Error(`GraphQL: ${JSON.stringify(answer.errors || 'no such user')}`);
-const calendar = answer.data.user.contributionsCollection.contributionCalendar;
+const collection = answer.data.user.contributionsCollection;
+const days = collection.contributionCalendar.weeks.flatMap((week) => week.contributionDays);
 const year = {
-  total: calendar.totalContributions,
-  weeks: calendar.weeks.map((week) => week.contributionDays.map((day) => ({ weekday: day.weekday, level: day.contributionLevel }))),
+  total: collection.contributionCalendar.totalContributions,
+  weeks: collection.contributionCalendar.weeks.map((week) => week.contributionDays.map((day) => ({ weekday: day.weekday, level: day.contributionLevel, count: day.contributionCount }))),
+  days: days.length,
+  activeDays: days.filter((day) => day.contributionCount > 0).length,
+  best: Math.max(...days.map((day) => day.contributionCount)),
+  recent: days.slice(-31).map((day) => day.contributionCount),
+};
+
+const overview = {
+  stars: own.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+  commits: collection.totalCommitContributions,
+  pulls: merged.total_count,
+  pullsOpened: opened.total_count,
+  repos: user.public_repos,
+  followers: user.followers,
 };
 
 // ---- draw and compare ------------------------------------------------------
 
 const panels = {
   'deck.svg': drawDeck({ freeze }),
-  'agents.svg': drawAgents({ freeze }),
-  'year.svg': drawGrid(year, { freeze }),
+  'overview.svg': drawOverview(overview, { freeze }),
+  'languages.svg': drawLanguages(languages, { freeze }),
+  'city.svg': drawCity(year, { freeze }),
+  'interests.svg': drawInterests({ freeze }),
 };
+PROJECTS.forEach((project, i) => {
+  panels[`card-${project.name}.svg`] = drawCard(project, stars.get(project.name), i, { freeze });
+});
 
 const read = (path) => {
   try {
@@ -86,28 +116,13 @@ const read = (path) => {
     return null;
   }
 };
-const writes = [];
-for (const [file, svg] of Object.entries(panels)) {
-  const path = resolve(outDir, file);
-  if (svg !== read(path)) writes.push([path, svg]);
-}
-
-if (freeze === undefined) {
-  const readmePath = resolve(root, 'README.md');
-  const MARK = /<!-- n:([\w.-]+) -->(.*?)<!-- \/n -->/g;
-  const before = readFileSync(readmePath, 'utf8');
-  for (const [, name] of before.matchAll(MARK)) if (name !== 'date' && !numbers.has(name)) throw new Error(`README.md marks a number for ${name}, which is not in config.mjs`);
-  let after = before.replace(MARK, (whole, name) => (name === 'date' ? whole : `<!-- n:${name} -->${numbers.get(name)}<!-- /n -->`));
-  if (after !== before || writes.length) {
-    after = after.replace(/<!-- n:date -->.*?<!-- \/n -->/, `<!-- n:date -->${new Date().toISOString().slice(0, 10)}<!-- /n -->`);
-    if (after !== before) writes.push([readmePath, after]);
-  }
-}
+const writes = Object.entries(panels).map(([file, svg]) => [resolve(outDir, file), svg]).filter(([path, svg]) => svg !== read(path));
 
 // ---- write -----------------------------------------------------------------
 
-for (const [name, value] of numbers) console.log(`${name}: ${value} stars`);
-console.log(`year: ${year.total} contributions over ${year.weeks.length} weeks`);
+console.log(`stars ${overview.stars} · commits/yr ${overview.commits} · pull requests ${overview.pulls} · repositories ${overview.repos} · followers ${overview.followers}`);
+console.log(`languages: ${languages.map((lang) => `${lang.name} ${Math.round(lang.share * 100)}%`).join(', ')}`);
+console.log(`year: ${year.total} contributions, ${year.activeDays}/${year.days} active days, best day ${year.best}`);
 const names = writes.map(([path]) => path.replace(root + '/', '')).join(', ');
 if (writes.length === 0) console.log('no change');
 else if (dryRun) console.log(`dry run: would write ${names}`);

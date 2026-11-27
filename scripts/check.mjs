@@ -19,13 +19,13 @@ const fail = (message) => problems.push(message);
 
 // ---- SVG files -------------------------------------------------------------
 
-const SVG_BUDGET = 64 * 1024;
+const SVG_BUDGET = 96 * 1024;
 const FORBIDDEN = [
   [/<script/i, 'contains a script'],
   [/<foreignObject/i, 'uses foreignObject'],
   [/<image\b/i, 'embeds an image'],
   [/\son\w+\s*=/i, 'has an event handler attribute'],
-  [/(?:xlink:)?href\s*=/i, 'has a link or external reference'],
+  [/(?:xlink:)?href\s*=\s*["'](?!#)/i, 'links to something outside the file'],
   [/url\(\s*['"]?(?!#)/i, 'has a url() pointing outside the file'],
   [/@import|@font-face/i, 'imports a stylesheet or font'],
   [/animation-play-state:\s*paused/i, 'is a frozen still (rendered with --freeze), not the live panel'],
@@ -72,12 +72,8 @@ for (const src of images) {
   if (/^[a-z]+:/i.test(src)) fail(`README.md: image ${src} is loaded from another host`);
   else if (!existsSync(resolve(root, src))) fail(`README.md: image ${src} does not exist`);
 }
+for (const file of svgs) if (!images.includes(`assets/${file}`)) fail(`assets/${file} is not shown in README.md`);
 for (const [tag] of readme.matchAll(/<img\b[^>]*>/g)) if (!/\balt="[^"]+"/.test(tag)) fail(`README.md: an <img> has no alt text (${tag.slice(0, 50)})`);
-
-const opened = (readme.match(/<!-- n:[\w.-]+ -->/g) || []).length;
-const closed = (readme.match(/<!-- \/n -->/g) || []).length;
-if (opened === 0 || opened !== closed) fail(`README.md: number markers are unbalanced (${opened} opened, ${closed} closed)`);
-if (!/<!-- n:date -->\d{4}-\d{2}-\d{2}<!-- \/n -->/.test(readme)) fail('README.md: the sync date is missing or malformed');
 
 for (const [, target] of [...readme.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g), ...readme.matchAll(/href="(?!https?:|#)([^"]+)"/g)]) {
   if (!existsSync(resolve(root, target))) fail(`README.md: link target ${target} does not exist`);
@@ -86,7 +82,7 @@ for (const [, target] of [...readme.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g), .
 // ---- colour ----------------------------------------------------------------
 
 // Everything used for lettering must reach 4.5:1 on the panel.
-for (const key of ['fg', 'muted', 'blue', 'cyan', 'purple', 'green', 'yellow', 'orange', 'claude']) {
+for (const key of ['fg', 'muted', 'blue', 'cyan', 'purple', 'green', 'yellow', 'orange', 'red', 'claude']) {
   const ratio = contrast(C[key], C.bg);
   if (ratio < 4.5) fail(`${key} is ${ratio.toFixed(2)}:1 on the panel, needs 4.5`);
 }
@@ -97,4 +93,4 @@ if (problems.length) {
   for (const problem of problems) console.error('✗', problem);
   process.exit(1);
 }
-console.log(`ok: ${svgs.length} panels, ${images.length} image references, ${opened} number markers`);
+console.log(`ok: ${svgs.length} panels, ${images.length} image references`);

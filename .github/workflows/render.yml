@@ -1,6 +1,6 @@
 name: render
 
-# Redraws the contribution panel and refreshes the star counts once a week.
+# Redraws every panel from fresh GitHub data once a week.
 # Commits only when something changed.
 
 on:
@@ -43,7 +43,7 @@ jobs:
       - run: node scripts/check.mjs
       - name: Commit if something changed
         run: |
-          git add README.md assets/
+          git add assets/
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
