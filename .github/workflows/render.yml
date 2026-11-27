@@ -1,7 +1,7 @@
-name: figures
+name: render
 
-# Keeps the numbers in README.md honest: re-reads them from the GitHub API
-# once a week and commits only when one of them changed.
+# Redraws the contribution panel and refreshes the star counts once a week.
+# Commits only when something changed.
 
 on:
   schedule:
@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: figures-${{ github.ref }}
+  group: render-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - run: node scripts/check.mjs
 
-  figures:
+  render:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: check
     runs-on: ubuntu-latest
@@ -36,12 +36,12 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Read figures
+      - name: Read GitHub and redraw
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/update-figures.mjs
+        run: node scripts/render.mjs
       - run: node scripts/check.mjs
-      - name: Commit if a fact changed
+      - name: Commit if something changed
         run: |
           git add README.md assets/
           if git diff --cached --quiet; then
@@ -50,5 +50,5 @@ jobs:
           fi
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'chore: refresh figures'
+              commit -m 'chore: redraw panels'
           git push

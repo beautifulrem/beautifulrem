@@ -1,16 +1,7 @@
-// What the profile shows. Edit here, then run `npm run build:assets` if a
-// name or a sketch changed, and `npm run figures` to redraw the timesheet.
+// What the profile shows. Edit here, then run `npm run render`.
 
 export const OWNER = 'beautifulrem';
 
-// The four cuts on the storyboard strip, in order. `pencil` is the colour key
-// in palette.mjs; `sketch` is the drawing in build-assets.mjs.
-export const CUTS = [
-  { name: 'tower', sketch: 'tower', pencil: 'peach' },
-  { name: 'forge-neo-remi', sketch: 'forge', pencil: 'lavender' },
-  { name: 'iwara-search', sketch: 'iwara', pencil: 'mint' },
-  { name: 'pi-sakura-cyberdeck', sketch: 'sakura', pencil: 'sakura' },
-];
-
-// Shown together on one row of the timesheet.
-export const HACKATHONS = ['Nulla', 'flapvenue', 'regent', 'PactFuse', 'playbook-redline', 'zeceipt'];
+// The four projects, in order. They are listed by the shell in the header and
+// their star counts are kept current in README.md.
+export const CUTS = [{ name: 'tower' }, { name: 'forge-neo-remi' }, { name: 'iwara-search' }, { name: 'pi-sakura-cyberdeck' }];

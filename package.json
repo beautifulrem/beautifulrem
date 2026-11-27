@@ -4,11 +4,7 @@
   "type": "module",
   "description": "Sources for the beautifulrem profile README",
   "scripts": {
-    "figures": "node scripts/update-figures.mjs",
-    "build:assets": "node scripts/build-assets.mjs",
+    "render": "node scripts/render.mjs",
     "check": "node scripts/check.mjs"
-  },
-  "devDependencies": {
-    "opentype.js": "2.0.0"
   }
 }
