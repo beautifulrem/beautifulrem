@@ -41,11 +41,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/update-figures.mjs
       - run: node scripts/check.mjs
-      - name: Commit if a figure changed
+      - name: Commit if a fact changed
         run: |
-          git add README.md
+          git add README.md assets/
           if git diff --cached --quiet; then
-            echo "No figure changed."
+            echo "Nothing changed."
             exit 0
           fi
           git -c user.name='github-actions[bot]' \

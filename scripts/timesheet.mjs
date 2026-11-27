@@ -86,7 +86,7 @@ export function drawTimesheet(t, data, lettering) {
     if (inWindow(at)) marks += `<circle cx="${x(at)}" cy="${uy}" r="3.5" fill="${t.ink}"/>`;
   }
 
-  const label = 'Timesheet of the last twelve months: one line per project from its first day to its last push, a tick for each release, a dot for each patch merged upstream.';
+  const label = 'Timesheet of the last twelve months: one line per project from the day it was created to its last push, a tick for each release, a dot for each patch merged upstream.';
   const slot = (cx) => `<rect x="${cx - 17}" y="19" width="34" height="10" rx="5"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">
 <title>${label}</title>
