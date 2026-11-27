@@ -2,16 +2,16 @@
 
 <p><img src="assets/agents.svg" width="100%" alt="Four coding agents under supervision, looping through running, says done, re-running checks, verified. One is held: needs you."></p>
 
-**[tower](https://github.com/beautifulrem/tower)** <code>rust</code> <code>★ <!-- n:tower -->622<!-- /n --></code><br>
+**[tower](https://github.com/beautifulrem/tower)** <code>rust</code> <code>★&nbsp;<!-- n:tower -->622<!-- /n --></code><br>
 <samp>runs coding agents by goal. re-checks their work before anything turns green.</samp>
 
-**[forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)** <code>python</code> <code>★ <!-- n:forge-neo-remi -->619<!-- /n --></code><br>
+**[forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)** <code>python</code> <code>★&nbsp;<!-- n:forge-neo-remi -->620<!-- /n --></code><br>
 <samp>forge neo without gradio. react ui, job queue, rest api. anima first.</samp>
 
-**[iwara-search](https://github.com/beautifulrem/iwara-search)** <code>python</code> <code>★ <!-- n:iwara-search -->467<!-- /n --></code> <code>nsfw index</code><br>
+**[iwara-search](https://github.com/beautifulrem/iwara-search)** <code>python</code> <code>★&nbsp;<!-- n:iwara-search -->467<!-- /n --></code> <code>nsfw&nbsp;index</code><br>
 <samp>boolean search on one sqlite file. cjk down to one character.</samp>
 
-**[pi-sakura-cyberdeck](https://github.com/beautifulrem/pi-sakura-cyberdeck)** <code>typescript</code> <code>★ <!-- n:pi-sakura-cyberdeck -->38<!-- /n --></code><br>
+**[pi-sakura-cyberdeck](https://github.com/beautifulrem/pi-sakura-cyberdeck)** <code>typescript</code> <code>★&nbsp;<!-- n:pi-sakura-cyberdeck -->38<!-- /n --></code><br>
 <samp>a pastel theme pack for the pi coding agent. zero runtime deps.</samp>
 
 <p><img src="assets/year.svg" width="100%" alt="The contribution calendar of the last year, with Claude's mascot walking along underneath."></p>
