@@ -1,0 +1,54 @@
+name: figures
+
+# Keeps the numbers in README.md honest: re-reads them from the GitHub API
+# once a week and commits only when one of them changed.
+
+on:
+  schedule:
+    - cron: '23 3 * * 1' # Mondays 03:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: figures-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/check.mjs
+
+  figures:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read figures
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/update-figures.mjs
+      - run: node scripts/check.mjs
+      - name: Commit if a figure changed
+        run: |
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "No figure changed."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'chore: refresh figures'
+          git push
