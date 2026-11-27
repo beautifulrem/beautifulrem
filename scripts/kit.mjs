@@ -153,7 +153,8 @@ ${content}
 //
 // A terminal cell is twice as tall as it is wide, so each quarter-block is a
 // tall pixel; every row is doubled here to keep that proportion on a square
-// grid. `happy` is the same face with its eyes closed in a smile: ^-^
+// grid. The mascot has no mouth, so `happy` changes only the eyes: each slit
+// closes into a small arch, like ^ ^ drawn in three connected pixels
 // The mascot belongs to Anthropic.
 export const CLAWD = {
   body: [
@@ -169,8 +170,8 @@ export const CLAWD = {
   happy: [
     '.................',
     '.................',
-    '....o.......o....',
-    '...oXo.ooo.oXo...',
+    '...ooo.....ooo...',
+    '...oXo.....oXo...',
   ],
   legs: [
     ['..X.X.......X.X..', '..X.X.......X.X..'],
