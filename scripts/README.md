@@ -8,7 +8,7 @@ The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. A
 | `deck.mjs` | Header: the name on a dot-matrix display, a shell typing two commands |
 | `card.mjs` | One project card, two lines; four are made |
 | `stats.mjs` | Overview (rolling figures, share of pull requests merged) and the language ring |
-| `city.mjs` | The contribution year as isometric blocks, the mascot and companions walking past, the year's total, the last 31 days |
+| `city.mjs` | The contribution year as isometric blocks, a curtain of light crossing them with the mascot and companions, the year's total, the last 31 days |
 | `interests.mjs` | Research interests as a row of chips, with a small network at the end |
 | `kit.mjs` | Frame, Gohu text, rolling numbers, sprites, animation plumbing |
 | `icons.mjs` | The Octicons in use |
@@ -56,7 +56,8 @@ node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regula
 - Animation sits behind `prefers-reduced-motion`. With motion off, every panel rests fully drawn.
 - No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them.
 - Full panels are 794 units wide and cards 394, both at about 1.065 px per unit on a desktop profile, so a line of text is 15 px tall and the whole profile is about 770 px high. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
-- Motion is kept to things that mean something: typing, numbers rolling in, rings drawing, the walk through the city. No running lights.
+- Entrances play once, when the page loads, and then rest: the shell typing, numbers rolling in, rings and the line chart drawing. Only ambient motion repeats: the cursor, a few twinkling dots, the walk through the city. No running lights.
+- In the city a block never changes shape. It is lowered through the ground, which clips it, and raised again; going down accelerates, coming up decelerates, and the days of a week follow one another by 50 ms.
 
 ## Credits
 

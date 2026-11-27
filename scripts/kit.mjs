@@ -72,7 +72,7 @@ export function odometer(x, y, value, { scale = 1, fill = C.fg, anchor = 'start'
     const strip = [...'0123456789', ...'0123456789'.slice(0, Number(c) + 1)];
     const to = n(-(strip.length - 1) * ch);
     const cells = strip.map((digit, k) => `<use href="#${glyphId(digit)}" y="${k * CH}"/>`).join('');
-    return `<svg x="${cx}" y="${n(y)}" width="${n(cw)}" height="${n(ch)}"><g class="a roll" style="--to:${to}px;--d:${n(delay + i * 0.09)}s" transform="translate(0 ${to})"><g${scale === 1 ? '' : ` transform="scale(${scale})"`} fill="${fill}">${cells}</g></g></svg>`;
+    return `<svg x="${cx}" y="${n(y)}" width="${n(cw)}" height="${n(ch)}"><g class="a roll" style="--to:${to}px;--d:${n(0.3 + delay + i * 0.09)}s" transform="translate(0 ${to})"><g${scale === 1 ? '' : ` transform="scale(${scale})"`} fill="${fill}">${cells}</g></g></svg>`;
   }).join('');
 }
 
@@ -91,14 +91,15 @@ export function pixels(rows, x, y, size, fill, key = 'X') {
 // fully drawn state.
 export const anim = (name, duration, extra = 'infinite') => `animation:${name} ${duration}s ${extra};animation-delay:calc(var(--d,0s) - var(--t,0s))`;
 
-// Numbers roll once every LOOP seconds.
-export const LOOP = 12;
-const SHARED_CSS = `.roll{${anim('roll', LOOP, 'cubic-bezier(.15,.75,.25,1) infinite')}}
-@keyframes roll{0%{transform:translateY(0)}15%,100%{transform:translateY(var(--to))}}
+// Entrances play once, when the image loads, and then rest: numbers roll in,
+// rings and lines draw themselves. Ambient motion (a pulse, a slow orbit, a
+// blinking cursor) repeats.
+const SHARED_CSS = `.roll{${anim('roll', 1.9, 'cubic-bezier(.15,.75,.25,1) 1 backwards')}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--to))}}
 .ping{transform-box:fill-box;transform-origin:center;${anim('ping', 4, 'ease-out infinite')}}
 @keyframes ping{0%{transform:scale(1);opacity:.55}60%,100%{transform:scale(2.6);opacity:0}}
-.draw{${anim('draw', LOOP, 'cubic-bezier(.3,.6,.3,1) infinite')}}
-@keyframes draw{0%{stroke-dashoffset:var(--len)}18%,100%{stroke-dashoffset:0}}
+.draw{${anim('draw', 1.8, 'cubic-bezier(.3,.6,.3,1) 1 backwards')}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 .legA{${anim('legA', 0.44, 'steps(1) infinite')}}.legB{${anim('legB', 0.44, 'steps(1) infinite')}}
 @keyframes legA{0%{opacity:1}50%{opacity:0}}@keyframes legB{0%{opacity:0}50%{opacity:1}}`;
 

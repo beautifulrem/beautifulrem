@@ -1,6 +1,5 @@
 // The header: the name on a dot-matrix display built from Gohu's own bitmaps,
-// with a slow light crossing it now and then, and a shell that types two
-// commands. Static data, no dependencies.
+// with one light crossing it after the shell has typed its two commands. Static data, no dependencies.
 
 import { MOTTO, PROJECTS } from './config.mjs';
 import { CH, CW, FULL, anim, frame, glyph, n, text, textWidth } from './kit.mjs';
@@ -56,8 +55,6 @@ ${twinkle}
   // ---- shell
   const X = 20, TX = X + CW * 2, LH = 16;
   const y = (line) => n(gy + bandH + 8 + line * LH);
-  const T = 12;
-  const pct = (t) => n((t / T) * 100);
   const cmd1 = 'whoami', cmd2 = 'ls work/';
   const prompt = (line, cls) => text(X, y(line), '>', { fill: C.claude, cls });
   const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 0.5}" y="${y(line)}" width="${textWidth(s) + 1}" height="${CH}" fill="${C.bg}" transform="translate(${textWidth(s) + 1} 0)"/>`;
@@ -71,7 +68,7 @@ ${twinkle}
   if (lx - CW * 2 > FULL - X) throw new Error('The project listing is wider than the shell');
 
   const shell = `${prompt(0)}
-<g class="a s0">${text(TX, y(0), cmd1)}</g>${cover(0, cmd1, 'type1')}
+${text(TX, y(0), cmd1)}${cover(0, cmd1, 'type1')}
 <g class="a s1">${text(X, y(1), MOTTO, { fill: C.yellow })}</g>
 ${prompt(2, 'a s2')}
 <g class="a s2">${text(TX, y(2), cmd2)}</g>${cover(2, cmd2, 'type2')}
@@ -81,23 +78,25 @@ ${prompt(4, 'a s4')}
 
   const height = Math.ceil(y(4) + CH + 7);
   const w1 = textWidth(cmd1) + 1, w2 = textWidth(cmd2) + 1;
-  const show = (name, t) => `@keyframes ${name}{0%,${n(pct(t) - 0.01)}%{opacity:0}${pct(t)}%,95%{opacity:1}97%,100%{opacity:0}}`;
-  const css = `.sweep{${anim('sweep', 11, 'cubic-bezier(.4,0,.2,1) infinite')}}
-@keyframes sweep{0%,55%{transform:translateX(0)}95%,100%{transform:translateX(${n(COLS * P + 240)}px)}}
+  // The shell types once and then waits at the prompt. Only the cursor and the
+  // twinkling dots keep going.
+  const END = 5.1; // seconds until the last prompt appears
+  const pct = (t) => n((t / END) * 100);
+  const once = (cls, t) => `.${cls}{animation:show .01s linear 1 backwards;animation-delay:calc(${t}s - var(--t,0s))}`;
+  const typed = (cls, from, to, chars, w) => `.${cls}{animation:${cls} ${n(to - from)}s steps(${chars},end) 1 backwards;animation-delay:calc(${from}s - var(--t,0s))}
+@keyframes ${cls}{from{transform:translateX(0)}to{transform:translateX(${w}px)}}`;
+  const css = `.sweep{animation:sweep 1.8s cubic-bezier(.4,0,.2,1) 1;animation-delay:calc(${END + 0.4}s - var(--t,0s))}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(${n(COLS * P + 240)}px)}}
 .tw{${anim('tw', 6, 'ease-in-out infinite')}}
 @keyframes tw{0%,100%{opacity:.1}50%{opacity:.8}}
 .blink{${anim('blink', 1.1, 'steps(1) infinite')}}
 @keyframes blink{0%{opacity:1}55%{opacity:0}}
-.type1{${anim('type1', T)}}
-@keyframes type1{0%,${pct(0.6)}%{transform:translateX(0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.5)}%,96%{transform:translateX(${w1}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
-.type2{${anim('type2', T)}}
-@keyframes type2{0%,${pct(2.9)}%{transform:translateX(0);animation-timing-function:steps(${cmd2.length},end)}${pct(4.1)}%,96%{transform:translateX(${w2}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
-.s0{${anim('s0', T)}}
-@keyframes s0{0%,95%{opacity:1}97%,100%{opacity:0}}
-.s1{${anim('s1', T)}}.s2{${anim('s2', T)}}.s3{${anim('s3', T)}}.s4{${anim('s4', T)}}
-${show('s1', 1.9)}${show('s2', 2.5)}${show('s3', 4.5)}${show('s4', 5.1)}
-.cursor{${anim('cursor', T)}}
-@keyframes cursor{0%,${pct(0.6)}%{transform:translate(0,0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.5)}%{transform:translate(${cmd1.length * CW}px,0);animation-timing-function:steps(1,end)}${pct(2.5)}%,${pct(2.9)}%{transform:translate(0,${2 * LH}px);animation-timing-function:steps(${cmd2.length},end)}${pct(4.1)}%{transform:translate(${cmd2.length * CW}px,${2 * LH}px);animation-timing-function:steps(1,end)}${pct(5.1)}%,96%{transform:translate(0,${4 * LH}px);animation-timing-function:steps(1,end)}100%{transform:translate(0,0)}}`;
+@keyframes show{from{opacity:0}to{opacity:1}}
+${typed('type1', 0.6, 1.5, cmd1.length, w1)}
+${typed('type2', 2.9, 4.1, cmd2.length, w2)}
+${once('s1', 1.9)}${once('s2', 2.5)}${once('s3', 4.5)}${once('s4', END)}
+.cursor{animation:cursor ${END}s linear 1 backwards;animation-delay:calc(0s - var(--t,0s))}
+@keyframes cursor{0%,${pct(0.6)}%{transform:translate(0,0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.5)}%{transform:translate(${cmd1.length * CW}px,0);animation-timing-function:steps(1,end)}${pct(2.5)}%,${pct(2.9)}%{transform:translate(0,${2 * LH}px);animation-timing-function:steps(${cmd2.length},end)}${pct(4.1)}%{transform:translate(${cmd2.length * CW}px,${2 * LH}px);animation-timing-function:steps(1,end)}100%{transform:translate(0,${4 * LH}px)}}`;
 
   return frame({
     width: FULL,

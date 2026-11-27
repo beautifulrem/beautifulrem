@@ -1,7 +1,8 @@
 // The year as a city: GitHub's contribution calendar drawn as isometric
 // blocks, one per day, as tall as the day was busy. Claude's mascot walks the
-// street in front with three companions. A scanner runs ahead of it: each week
-// sinks just before the mascot arrives and springs back up as it passes.
+// street in front with three companions, and a curtain of light crosses the
+// city with it: each week lowers into the ground just before the light arrives
+// and is raised again, day by day, as it passes.
 // The corners carry the year's total, rolling into place, and the last 31 days
 // as a line that draws itself. Pure function of the data.
 
@@ -16,6 +17,8 @@ const PANEL = 240;
 const ROOF = { FIRST_QUARTILE: '#6b3f2f', SECOND_QUARTILE: '#a85c41', THIRD_QUARTILE: C.claude, FOURTH_QUARTILE: '#ffb890' };
 const LAP = 28; // seconds for one walk down the street, celebration included
 const WALK = 0.86; // the share of a lap spent walking
+const SINK = 0.022; // a block takes this share of a lap to go down...
+const RISE = 0.06; // ...and starts back up this far into its own cycle, as the light arrives
 
 // A colour mixed towards black.
 const shade = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -46,14 +49,20 @@ export function drawCity(year, { freeze } = {}) {
     for (const day of week) {
       const [x, y] = top(i, day.weekday);
       ground += `M${x} ${y}l${A} ${B}l${-A} ${B}l${-A} ${-B}z`;
-      if (day.count > 0) bars += `<g transform="translate(${x} ${n(y + 2 * B)})"><use class="a bar" href="#${block(day)}"/></g>`;
+      if (day.count === 0) continue;
+      // The light reaches this week at `arrive`; the days rise one after another along it.
+      const arrive = (LAP * WALK * (i + 0.5)) / N + day.weekday * 0.05;
+      bars += `<g transform="translate(${x} ${n(y + 2 * B)})" clip-path="url(#above)"><use class="a bar" style="--h:${tall(day.count)}px;--d:${n(arrive - LAP * RISE)}s" href="#${block(day)}"/></g>`;
     }
-    if (bars) city += `<g style="--d:${n((LAP * WALK * (i + 0.5)) / N)}s">${bars}</g>\n`;
+    city += bars;
   });
 
   // ---- the street: scanner, mascot and companions
   const DX = n(N * A), DY = n(N * B);
-  const scanner = `<g class="a walk"><path class="a beam" d="M${X0} ${Y0}l${A} ${B}l${n(-7 * A)} ${n(7 * B)}l${-A} ${-B}z" fill="${C.cyan}" fill-opacity="0.1" stroke="${C.cyan}" stroke-opacity="0.5" stroke-width="0.7" opacity="0"/></g>`;
+  // The curtain stands on the centre line of a week and fades out upwards.
+  const c0 = [n(X0 + A / 2), n(Y0 + B / 2)], c1 = [n(X0 + A / 2 - 7 * A), n(Y0 + B / 2 + 7 * B)];
+  const CURTAIN = 46;
+  const curtain = `<g class="a walk"><g class="a beam" opacity="0"><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}v${-CURTAIN}L${c0[0]} ${n(c0[1] - CURTAIN)}z" fill="url(#curtain)"/><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}" stroke="${C.cyan}" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
   const LANE = 9.2;
   const stand = (k) => [X0 + (k - LANE) * A, Y0 + (k + LANE) * B + B];
   const walker = (shape, k, tint, px, i) => {
@@ -87,10 +96,14 @@ ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
 <circle class="a ping" cx="${ex}" cy="${ey}" r="2.4" fill="none" stroke="${C.orange}" opacity="0"/>
 <circle cx="${ex}" cy="${ey}" r="2.4" fill="${C.orange}"/>`;
 
-  const defs = `${blocks()}<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.claude}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.claude}" stop-opacity="0"/></linearGradient>`;
+  const defs = `${blocks()}<clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
+<linearGradient id="curtain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></linearGradient>
+<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.claude}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.claude}" stop-opacity="0"/></linearGradient>`;
   const pct = (share) => n(share * 100);
+  // A block never changes shape: it is lowered through the ground, which cuts
+  // it off (the clip above), and raised again. Down accelerates, up decelerates.
   const css = `.bar{${anim('bar', LAP)}}
-@keyframes bar{0%{transform:scaleY(0)}1.2%{transform:scaleY(1.24)}2.2%{transform:scaleY(.92)}3%,93%{transform:scaleY(1)}95.5%,100%{transform:scaleY(0)}}
+@keyframes bar{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.55,0,.85,.35)}${pct(SINK)}%{transform:translateY(var(--h))}${pct(RISE)}%{transform:translateY(var(--h));animation-timing-function:cubic-bezier(.16,1,.3,1)}${pct(RISE + 0.03)}%,100%{transform:translateY(0)}}
 .walk{${anim('walk', LAP, 'linear infinite')}}
 @keyframes walk{0%{transform:translate(0,0)}${pct(WALK)}%,100%{transform:translate(${DX}px,${DY}px)}}
 .beam{${anim('beam', LAP)}}
@@ -113,8 +126,8 @@ ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
     css,
     defs,
     body: `<path d="${ground}" fill="#1f2335" stroke="${C.bg}" stroke-width="0.7"/>
-${scanner}
-${city}${figures}
+${city}${curtain}
+${figures}
 ${chart}
 ${parade}`,
     freeze,
