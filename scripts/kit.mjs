@@ -1,14 +1,15 @@
 // Shared parts of every panel: the frame, text set in GohuFont uni14, pixel
-// art, rolling numbers, running border lights and the animation plumbing.
+// art, rolling numbers and the animation plumbing.
 // No dependencies.
 
 import { readFileSync } from 'node:fs';
 import { C } from './palette.mjs';
 
-// Panels are drawn in units of 1.5 CSS pixels at the profile's desktop width
-// (846 px), so one font pixel is three device pixels on a 2x display.
-export const FULL = 564; // a full-width panel, shown at 846 px
-export const HALF = 276; // a card, shown at 414 px, two to a row
+// Panels are drawn in units of about 1.065 CSS pixels at the profile's desktop
+// width (846 px): a line of text is 15 px tall, the size of ordinary body text,
+// and the whole profile fits on one screen.
+export const FULL = 794; // a full-width panel, shown at 846 px
+export const HALF = 394; // a card, shown at 419 px, two to a row
 
 export const n = (v) => Math.round(v * 100) / 100;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -94,19 +95,12 @@ export const anim = (name, duration, extra = 'infinite') => `animation:${name} $
 export const LOOP = 12;
 const SHARED_CSS = `.roll{${anim('roll', LOOP, 'cubic-bezier(.15,.75,.25,1) infinite')}}
 @keyframes roll{0%{transform:translateY(0)}15%,100%{transform:translateY(var(--to))}}
-.edge{opacity:.95;${anim('edge', 5, 'linear infinite')}}
-@keyframes edge{to{stroke-dashoffset:-100}}
-.ping{transform-box:fill-box;transform-origin:center;${anim('ping', 2.4, 'ease-out infinite')}}
-@keyframes ping{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(3.4);opacity:0}}
+.ping{transform-box:fill-box;transform-origin:center;${anim('ping', 4, 'ease-out infinite')}}
+@keyframes ping{0%{transform:scale(1);opacity:.55}60%,100%{transform:scale(2.6);opacity:0}}
 .draw{${anim('draw', LOOP, 'cubic-bezier(.3,.6,.3,1) infinite')}}
 @keyframes draw{0%{stroke-dashoffset:var(--len)}18%,100%{stroke-dashoffset:0}}
 .legA{${anim('legA', 0.44, 'steps(1) infinite')}}.legB{${anim('legB', 0.44, 'steps(1) infinite')}}
 @keyframes legA{0%{opacity:1}50%{opacity:0}}@keyframes legB{0%{opacity:0}50%{opacity:1}}`;
-
-// A light running round the border. Hidden at rest.
-export function edgeLight(w, h, color, { r = 6, delay = 0, len = 10 } = {}) {
-  return `<rect class="a edge" style="--d:${-delay}s" x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="${r}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${len} ${100 - len}" opacity="0" filter="url(#glow)"/>`;
-}
 
 // ---------------------------------------------------------------- frame
 
@@ -117,9 +111,9 @@ const GLOW = `<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><fe
 export function frame({ width, height, label, css = '', defs = '', body, freeze, title, head }) {
   const frozen = freeze == null ? '' : `svg{--t:${freeze}s}.a,.a *{animation-play-state:paused!important}`;
   const chrome = title
-    ? `<path d="M1 22.5H${width - 1}" stroke="${C.line}"/><circle cx="14" cy="11.5" r="3.2" fill="${C.red}"/><circle cx="25" cy="11.5" r="3.2" fill="${C.yellow}"/><circle cx="36" cy="11.5" r="3.2" fill="${C.green}"/>${text(width / 2, 4, title, { fill: C.muted, anchor: 'middle' })}`
+    ? `<path d="M1 20.5H${width - 1}" stroke="${C.line}"/><circle cx="13" cy="10.5" r="3" fill="${C.red}"/><circle cx="23.5" cy="10.5" r="3" fill="${C.yellow}"/><circle cx="34" cy="10.5" r="3" fill="${C.green}"/>${text(width / 2, 3, title, { fill: C.muted, anchor: 'middle' })}`
     : head
-      ? `${head.icon}${text(32, 11, head.text, { fill: C.muted })}`
+      ? `${head.icon}${text(28, 6, head.text, { fill: C.muted })}`
       : '';
   const content = `${chrome}\n${body}`;
   const glyphs = [...new Set([...content.matchAll(/href="#(g[0-9a-z]+)"/g)].map((m) => m[1]))]

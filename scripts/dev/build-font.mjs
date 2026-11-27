@@ -21,10 +21,17 @@ const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + bu
 
 const W = 8, H = 14;
 const px = font.unitsPerEm / H;
-const ascent = Math.round(font.ascender / px); // rows above the baseline
 
 // Printable ASCII plus a few marks the panels use.
 const chars = [...Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)), '·', '×', '→', '…'];
+
+// Rows above the baseline, measured from the ink itself. The font's own
+// ascender value (11.83 rows) rounds to 12 and would cut the bottom row off
+// g, j, p, q and y: the cell is 11 rows up and 3 down.
+const extent = chars.map((ch) => font.charToGlyph(ch).getBoundingBox()).filter((box) => box.y2 > box.y1);
+const ascent = Math.round(Math.max(...extent.map((box) => box.y2)) / px);
+const descent = Math.round(-Math.min(...extent.map((box) => box.y1)) / px);
+if (ascent + descent !== H) throw new Error(`Ink spans ${ascent} + ${descent} rows, not ${H}`);
 
 // Even-odd point test against the glyph's contours (all straight segments).
 function inside(contours, x, y) {
@@ -60,5 +67,5 @@ for (const ch of chars) {
 
 const out = resolve(dirname(fileURLToPath(import.meta.url)), '../gohu.json');
 writeFileSync(out, JSON.stringify({ font: 'GohuFont uni14', license: 'WTFPL', cell: { w: W, h: H }, glyphs }) + '\n');
-console.log(`${chars.length} glyphs, upm ${font.unitsPerEm}, ${px} units per pixel, ascent ${ascent} rows`);
-for (const ch of 'Rg@') console.log(glyphs[ch].join('\n') + '\n');
+console.log(`${chars.length} glyphs, upm ${font.unitsPerEm}, ${ascent} rows above the baseline, ${descent} below`);
+for (const ch of 'gy') console.log(glyphs[ch].join('\n') + '\n');

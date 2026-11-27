@@ -1,5 +1,5 @@
-// Research interests as chips, beside a small network with signals running
-// through it. Static data.
+// Research interests as one row of chips. Each chip's outline brightens in
+// turn, slowly. A small network sits at the end with a few signals crossing it.
 
 import { INTERESTS } from './config.mjs';
 import { FULL, anim, frame, n, text, textWidth } from './kit.mjs';
@@ -7,56 +7,47 @@ import { icon } from './icons.mjs';
 import { C } from './palette.mjs';
 
 export function drawInterests({ freeze } = {}) {
-  // ---- chips, two to a row
-  const chipW = (item) => 8 + 12 + 6 + textWidth(item.text) + 9;
-  let chips = '';
-  let right = 0;
-  [INTERESTS.slice(0, 2), INTERESTS.slice(2)].forEach((row, r) => {
-    let x = 14;
-    const y = 36 + r * 28;
-    row.forEach((item, k) => {
-      const w = chipW(item);
-      const i = r * 2 + k;
-      chips += `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="${C.bgDark}" stroke="${C.line}"/>
-<rect class="a chip" style="--d:${n(-i * 0.9)}s" x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="none" stroke="${item.tint}" stroke-width="1.25" pathLength="100" stroke-dasharray="22 78" stroke-linecap="round" opacity="0" filter="url(#glow)"/>
-${icon(item.icon, x + 8, y + 5, item.tint, 12)}${text(x + 26, y + 4, item.text)}`;
-      x += w + 8;
-    });
-    right = Math.max(right, x);
-  });
+  const Y = 28;
+  let x = 10;
+  const chips = INTERESTS.map((item, i) => {
+    const w = 8 + 12 + 6 + textWidth(item.text) + 9;
+    const chip = `<rect x="${x + 0.5}" y="${Y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="${C.bgDark}" stroke="${C.line}"/>
+<rect class="a chip" style="--d:${n(-i * 2)}s" x="${x + 0.5}" y="${Y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="none" stroke="${item.tint}" opacity="0.5"/>
+${icon(item.icon, x + 8, Y + 5, item.tint, 12)}${text(x + 26, Y + 4, item.text)}`;
+    x += w + 10;
+    return chip;
+  }).join('\n');
 
-  // ---- a small network: four layers, a signal crossing each edge in turn
-  const layers = [3, 4, 4, 2];
-  const x0 = Math.max(right + 26, 356), x1 = FULL - 26, top = 30, bottom = 86;
+  // ---- a small network: three layers, a signal crossing some of the edges
+  const layers = [3, 4, 2];
+  const x0 = Math.max(x + 16, FULL - 120), x1 = FULL - 18, top = 8, bottom = 52;
+  if (x0 > x1 - 60) throw new Error('The chips leave no room for the network');
   const node = (l, k) => [n(x0 + (l * (x1 - x0)) / (layers.length - 1)), n(top + ((k + 0.5) * (bottom - top)) / layers[l])];
   let edges = '', signals = '', nodes = '';
   let count = 0;
   layers.forEach((size, l) => {
     for (let k = 0; k < size; k++) {
-      const [x, y] = node(l, k);
-      nodes += `<circle class="a node" style="--d:${n(-(l * 0.7 + k * 0.31))}s" cx="${x}" cy="${y}" r="3" fill="${C.bg}" stroke="${[C.purple, C.cyan, C.green, C.claude][l]}" stroke-width="1.5"/>`;
+      const [nx0, ny0] = node(l, k);
+      nodes += `<circle cx="${nx0}" cy="${ny0}" r="2.6" fill="${C.bg}" stroke="${[C.purple, C.cyan, C.claude][l]}" stroke-width="1.4"/>`;
       if (l === layers.length - 1) continue;
       for (let m = 0; m < layers[l + 1]; m++) {
         const [nx, ny] = node(l + 1, m);
-        edges += `M${x} ${y}L${nx} ${ny}`;
-        // every third edge carries a signal
-        if (count++ % 3 === 0) signals += `<circle class="a signal" style="--dx:${n(nx - x)}px;--dy:${n(ny - y)}px;--d:${n(-(count * 0.37) % 2.8)}s" cx="${x}" cy="${y}" r="1.6" fill="${C.fg}" opacity="0" filter="url(#glow)"/>`;
+        edges += `M${nx0} ${ny0}L${nx} ${ny}`;
+        if (count++ % 4 === 0) signals += `<circle class="a signal" style="--dx:${n(nx - nx0)}px;--dy:${n(ny - ny0)}px;--d:${n(-(count * 0.9) % 5)}s" cx="${nx0}" cy="${ny0}" r="1.4" fill="${C.fg}" opacity="0"/>`;
       }
     }
   });
   const net = `<path d="${edges}" stroke="${C.line}" stroke-width="0.9" fill="none"/>${signals}${nodes}`;
 
-  const css = `.chip{opacity:1;${anim('chip', 3.6, 'linear infinite')}}
-@keyframes chip{to{stroke-dashoffset:-100}}
-.signal{${anim('signal', 2.8, 'linear infinite')}}
-@keyframes signal{0%{transform:translate(0,0);opacity:0}12%,80%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
-.node{transform-box:fill-box;transform-origin:center;${anim('node', 2.8, 'ease-in-out infinite')}}
-@keyframes node{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}`;
+  const css = `.chip{${anim('chip', 8, 'ease-in-out infinite')}}
+@keyframes chip{0%,30%,100%{opacity:.3}12%{opacity:1}}
+.signal{${anim('signal', 5, 'linear infinite')}}
+@keyframes signal{0%{transform:translate(0,0);opacity:0}8%,40%{opacity:.9}48%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}`;
 
   return frame({
     width: FULL,
-    height: 36 + 28 + 21 + 14,
-    head: { icon: icon('telescope', 12, 11, C.purple, 14), text: 'research interests' },
+    height: 58,
+    head: { icon: icon('telescope', 10, 6, C.purple, 13), text: 'research interests' },
     label: `Research interests: ${INTERESTS.map((item) => item.text).join(', ')}.`,
     css,
     body: `${chips}\n${net}`,

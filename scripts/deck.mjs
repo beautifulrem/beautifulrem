@@ -1,6 +1,6 @@
 // The header: the name on a dot-matrix display built from Gohu's own bitmaps,
-// a light sweeping across it, and a shell that types two commands.
-// Static data, no dependencies.
+// with a slow light crossing it now and then, and a shell that types two
+// commands. Static data, no dependencies.
 
 import { MOTTO, PROJECTS } from './config.mjs';
 import { CH, CW, FULL, anim, frame, glyph, n, text, textWidth } from './kit.mjs';
@@ -19,9 +19,9 @@ export function drawDeck({ freeze } = {}) {
   const bitmaps = [...NAME].map(glyph);
   const inked = bitmaps.flatMap((rows) => rows.map((row, r) => (row.includes('X') ? r : -1)).filter((r) => r >= 0));
   const r0 = Math.min(...inked), r1 = Math.max(...inked);
-  const P = 5;
+  const P = 4.6;
   const COLS = NAME.length * CW, ROWS = r1 - r0 + 3;
-  const gx = (FULL - COLS * P) / 2, gy = 31;
+  const gx = (FULL - COLS * P) / 2, gy = 26;
   const at = (col, row) => [n(gx + (col + 0.5) * P), n(gy + (row + 0.5) * P)];
 
   const lit = new Set();
@@ -30,33 +30,32 @@ export function drawDeck({ freeze } = {}) {
   });
   const dots = [...lit].map((key) => {
     const [cx, cy] = at(...key.split(',').map(Number));
-    return `<circle cx="${cx}" cy="${cy}" r="1.9"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="1.75"/>`;
   }).join('');
 
   const random = seeded(11);
   let twinkle = '';
-  for (let made = 0; made < 30; ) {
+  for (let made = 0; made < 16; ) {
     const col = Math.floor(random() * COLS), row = Math.floor(random() * ROWS);
     if (lit.has(`${col},${row}`)) continue;
     const [cx, cy] = at(col, row);
-    twinkle += `<circle class="a tw" style="--d:${n(-random() * 4)}s" cx="${cx}" cy="${cy}" r="1.2" fill="${made % 3 ? C.blue : C.cyan}" opacity="0.45"/>`;
+    twinkle += `<circle class="a tw" style="--d:${n(-random() * 6)}s" cx="${cx}" cy="${cy}" r="1.1" fill="${made % 3 ? C.blue : C.cyan}" opacity="0.4"/>`;
     made++;
   }
 
-  const bandH = ROWS * P;
-  const defs = `<pattern id="grid" x="${n(gx)}" y="${gy}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="0.85" fill="${C.line}"/></pattern>
+  const bandH = n(ROWS * P);
+  const defs = `<pattern id="grid" x="${n(gx)}" y="${gy}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="0.8" fill="${C.line}"/></pattern>
 <linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${n(gx)}" y1="0" x2="${n(FULL - gx)}" y2="0"><stop offset="0" stop-color="${C.claude}"/><stop offset="0.55" stop-color="${C.orange}"/><stop offset="1" stop-color="${C.yellow}"/></linearGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0.07"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="lit"><g fill="#fff">${dots}</g></mask>`;
-  const band = `<rect x="${n(gx)}" y="${gy}" width="${COLS * P}" height="${bandH}" fill="url(#grid)"/>
+  const band = `<rect x="${n(gx)}" y="${gy}" width="${n(COLS * P)}" height="${bandH}" fill="url(#grid)"/>
 ${twinkle}
 <g fill="url(#name)" filter="url(#glow)">${dots}</g>
-<g mask="url(#lit)"><rect class="a sweep" x="-90" y="${gy}" width="90" height="${bandH}" fill="url(#shine)" transform="translate(-200 0)"/></g>`;
+<g mask="url(#lit)"><rect class="a sweep" x="${n(gx - 120)}" y="${gy}" width="120" height="${bandH}" fill="url(#shine)" transform="translate(-400 0)"/></g>`;
 
   // ---- shell
-  const X = 22, TX = X + CW * 2, LH = 19;
-  const y = (line) => gy + bandH + 12 + line * LH;
+  const X = 20, TX = X + CW * 2, LH = 16;
+  const y = (line) => n(gy + bandH + 8 + line * LH);
   const T = 12;
   const pct = (t) => n((t / T) * 100);
   const cmd1 = 'whoami', cmd2 = 'ls work/';
@@ -64,7 +63,7 @@ ${twinkle}
   const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 0.5}" y="${y(line)}" width="${textWidth(s) + 1}" height="${CH}" fill="${C.bg}" transform="translate(${textWidth(s) + 1} 0)"/>`;
 
   let lx = X;
-  const listing = [...PROJECTS.map((p) => [p.name, p.tint]), ['....', C.comment]].map(([word, fill]) => {
+  const listing = [...PROJECTS.map((p) => [p.name, p.tint]), ['....', C.muted]].map(([word, fill]) => {
     const out = text(lx, y(3), word, { fill });
     lx += textWidth(word) + CW * 2;
     return out;
@@ -80,18 +79,13 @@ ${prompt(2, 'a s2')}
 ${prompt(4, 'a s4')}
 <g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0)}" width="${CW}" height="${CH}" fill="${C.claude}"/></g>`;
 
-  const height = y(4) + CH + 12;
-  // A faint beam drifting down the screen, as on a tube.
-  const scan = `<rect class="a scan" x="1" y="23" width="${FULL - 2}" height="14" fill="url(#beam)" opacity="0"/>`;
-
+  const height = Math.ceil(y(4) + CH + 7);
   const w1 = textWidth(cmd1) + 1, w2 = textWidth(cmd2) + 1;
   const show = (name, t) => `@keyframes ${name}{0%,${n(pct(t) - 0.01)}%{opacity:0}${pct(t)}%,95%{opacity:1}97%,100%{opacity:0}}`;
-  const css = `.sweep{${anim('sweep', 5, 'cubic-bezier(.4,0,.2,1) infinite')}}
-@keyframes sweep{0%{transform:translateX(-20px)}50%,100%{transform:translateX(${FULL + 110}px)}}
-.tw{${anim('tw', 4, 'ease-in-out infinite')}}
-@keyframes tw{0%,100%{opacity:.1}50%{opacity:.95}}
-.scan{opacity:1;${anim('scan', 7, 'linear infinite')}}
-@keyframes scan{from{transform:translateY(-14px)}to{transform:translateY(${height}px)}}
+  const css = `.sweep{${anim('sweep', 11, 'cubic-bezier(.4,0,.2,1) infinite')}}
+@keyframes sweep{0%,55%{transform:translateX(0)}95%,100%{transform:translateX(${n(COLS * P + 240)}px)}}
+.tw{${anim('tw', 6, 'ease-in-out infinite')}}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.8}}
 .blink{${anim('blink', 1.1, 'steps(1) infinite')}}
 @keyframes blink{0%{opacity:1}55%{opacity:0}}
 .type1{${anim('type1', T)}}
@@ -112,7 +106,7 @@ ${show('s1', 1.9)}${show('s2', 2.5)}${show('s3', 4.5)}${show('s4', 5.1)}
     label: `beautifulremi. A terminal: whoami prints “${MOTTO}”; ls work/ lists ${PROJECTS.map((p) => p.name).join(', ')} and more.`,
     css,
     defs,
-    body: `${band}\n${shell}\n${scan}`,
+    body: `${band}\n${shell}`,
     freeze,
   });
 }

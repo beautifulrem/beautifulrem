@@ -6,11 +6,11 @@ The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. A
 |---|---|
 | `render.mjs` | Reads GitHub and writes every panel |
 | `deck.mjs` | Header: the name on a dot-matrix display, a shell typing two commands |
-| `card.mjs` | One project card; four are made |
+| `card.mjs` | One project card, two lines; four are made |
 | `stats.mjs` | Overview (rolling figures, share of pull requests merged) and the language ring |
 | `city.mjs` | The contribution year as isometric blocks, the mascot and companions walking past, the year's total, the last 31 days |
-| `interests.mjs` | Research interests as chips beside a small network |
-| `kit.mjs` | Frame, Gohu text, rolling numbers, border lights, sprites, animation plumbing |
+| `interests.mjs` | Research interests as a row of chips, with a small network at the end |
+| `kit.mjs` | Frame, Gohu text, rolling numbers, sprites, animation plumbing |
 | `icons.mjs` | The Octicons in use |
 | `gohu.json` | GohuFont uni14 as 8 × 14 bitmaps |
 | `palette.mjs` | Tokyo Night plus Claude's orange |
@@ -41,7 +41,7 @@ Edit `config.mjs` (motto, projects, interests) and redraw. If a panel is added o
 
 ## The font
 
-Every letter is GohuFont uni14. An SVG shown as an image cannot load a font, and visitors do not have Gohu installed, so the glyphs are stored as bitmaps in `gohu.json` and drawn. Zpix is the fallback for Chinese; no panel has Chinese text yet, so it is not embedded. To add characters:
+Every letter is GohuFont uni14, in its 8 × 14 cell: 11 rows above the baseline and 3 below. An SVG shown as an image cannot load a font, and visitors do not have Gohu installed, so the glyphs are stored as bitmaps in `gohu.json` and drawn. Zpix is the fallback for Chinese; no panel has Chinese text yet, so it is not embedded. To add characters:
 
 ```bash
 npm install --no-save opentype.js
@@ -55,7 +55,8 @@ node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regula
 
 - Animation sits behind `prefers-reduced-motion`. With motion off, every panel rests fully drawn.
 - No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them.
-- Full panels are 564 units wide and cards 276, both at 1.5 px per unit on a desktop profile. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
+- Full panels are 794 units wide and cards 394, both at about 1.065 px per unit on a desktop profile, so a line of text is 15 px tall and the whole profile is about 770 px high. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
+- Motion is kept to things that mean something: typing, numbers rolling in, rings drawing, the walk through the city. No running lights.
 
 ## Credits
 
