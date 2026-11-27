@@ -18,7 +18,7 @@ const fail = (message) => problems.push(message);
 
 // ---- SVG files -------------------------------------------------------------
 
-const SVG_BUDGET = 64 * 1024;
+const SVG_BUDGET = 80 * 1024; // outlined lettering is most of it; it compresses about 3x in transit
 const FORBIDDEN = [
   [/<script/i, 'contains a script'],
   [/<foreignObject/i, 'uses foreignObject'],

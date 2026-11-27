@@ -4,6 +4,9 @@
 //   assets/title-{light,dark}.svg   the title sheet
 //   assets/cuts-{light,dark}.svg    the storyboard strip, one frame per project
 //
+// and scripts/lettering.json, the outlined words and numerals that
+// update-figures.mjs needs to draw the timesheet without a font.
+//
 // Run by hand when the art changes:  npm install && npm run build:assets
 // CI never runs this. The output is committed.
 //
@@ -17,6 +20,7 @@ import opentype from 'opentype.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CUTS } from './config.mjs';
 import { CHIPS, THEMES } from './palette.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +51,19 @@ async function loadFont({ file, query }) {
 const font = {};
 for (const [key, spec] of Object.entries(FONTS)) font[key] = await loadFont(spec);
 
+// opentype.js packs path numbers without separators and can fuse a value with a
+// following 0 ("12.8" + "0" -> "12.80"), so path data is written here instead.
+const r1 = (v) => Math.round(v * 10) / 10;
+function pathData(path) {
+  return path.commands
+    .map((c) => {
+      if (c.type === 'Z') return 'Z';
+      const pts = c.type === 'C' ? [c.x1, c.y1, c.x2, c.y2, c.x, c.y] : c.type === 'Q' ? [c.x1, c.y1, c.x, c.y] : [c.x, c.y];
+      return c.type + pts.map(r1).join(' ').replaceAll(' -', '-');
+    })
+    .join('');
+}
+
 // Lay text out glyph by glyph (kerning only; no shaping needed for Latin).
 function measure(key, text, size) {
   const f = font[key];
@@ -74,7 +91,7 @@ function lettering(key, text, x, y, size, { anchor = 'start', fill, opacity } = 
   for (const ch of text) {
     const g = f.charToGlyph(ch);
     if (prev) x += (f.getKerningValue(prev, g) || 0) * scale;
-    d += g.getPath(x, y, size).toPathData(1);
+    d += pathData(g.getPath(x, y, size));
     x += g.advanceWidth * scale;
     prev = g;
   }
@@ -216,13 +233,6 @@ ${dots}
   },
 };
 
-const CUTS = [
-  { name: 'tower', sketch: 'tower', pencil: 'peach' },
-  { name: 'forge-neo-remi', sketch: 'forge', pencil: 'lavender' },
-  { name: 'iwara-search', sketch: 'iwara', pencil: 'coral' },
-  { name: 'pi-sakura-cyberdeck', sketch: 'sakura', pencil: 'sakura' },
-];
-
 function cutsSheet(t) {
   const fw = 184, fh = 104, gap = 18;
   const x0 = (W - (fw * 4 + gap * 3)) / 2;
@@ -242,6 +252,32 @@ function cutsSheet(t) {
   }).join('\n');
   return sheet(t, H, 'Storyboard strip, four frames: 1 tower, 2 forge-neo-remi, 3 iwara-search, 4 pi-sakura-cyberdeck.', frames);
 }
+
+// ---------------------------------------------------------------- lettering for the timesheet
+
+// Each entry is drawn at the origin: translate it into place.
+function atOrigin(key, text, size) {
+  const f = font[key];
+  const scale = size / f.unitsPerEm;
+  let x = 0;
+  let d = '';
+  let prev = null;
+  for (const ch of text) {
+    const g = f.charToGlyph(ch);
+    if (prev) x += (f.getKerningValue(prev, g) || 0) * scale;
+    d += pathData(g.getPath(x, 0, size));
+    x += g.advanceWidth * scale;
+    prev = g;
+  }
+  return { d, w: n(x) };
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const cache = { label: {}, numeral: {} };
+for (const word of [...MONTHS, 'hackathons', 'upstream', ...'0123456789']) cache.label[word] = atOrigin('hand', word, 17.5);
+for (const digit of '123456789') cache.numeral[digit] = atOrigin('hand', digit, 26);
+writeFileSync(resolve(here, 'lettering.json'), JSON.stringify(cache) + '\n');
+console.log('lettering.json', (JSON.stringify(cache).length / 1024).toFixed(1) + ' kB');
 
 // ---------------------------------------------------------------- write
 
