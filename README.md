@@ -2,10 +2,10 @@
 
 <p><img src="assets/agents.svg" width="100%" alt="Four coding agents under supervision, looping through running, says done, re-running checks, verified. One is held: needs you."></p>
 
-**[tower](https://github.com/beautifulrem/tower)** <code>rust</code> <code>★&nbsp;<!-- n:tower -->622<!-- /n --></code><br>
+**[tower](https://github.com/beautifulrem/tower)** <code>rust</code> <code>★&nbsp;<!-- n:tower -->626<!-- /n --></code><br>
 <samp>runs coding agents by goal. re-checks their work before anything turns green.</samp>
 
-**[forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)** <code>python</code> <code>★&nbsp;<!-- n:forge-neo-remi -->620<!-- /n --></code><br>
+**[forge-neo-remi](https://github.com/beautifulrem/forge-neo-remi)** <code>python</code> <code>★&nbsp;<!-- n:forge-neo-remi -->624<!-- /n --></code><br>
 <samp>forge neo without gradio. react ui, job queue, rest api. anima first.</samp>
 
 **[iwara-search](https://github.com/beautifulrem/iwara-search)** <code>python</code> <code>★&nbsp;<!-- n:iwara-search -->467<!-- /n --></code> <code>nsfw&nbsp;index</code><br>

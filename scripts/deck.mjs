@@ -89,7 +89,7 @@ ${twinkle}
   }).join('');
 
   const shell = `${chevron(0)}
-${text(TX, y(0), cmd1, { size: SIZE })}${cover(0, cmd1, 'type1')}
+<g class="a s0">${text(TX, y(0), cmd1, { size: SIZE })}</g>${cover(0, cmd1, 'type1')}
 <g class="a s1">${text(X, y(1), 'Hey, where am I?', { size: SIZE, fill: C.yellow })}</g>
 ${chevron(2, 's2')}
 <g class="a s2">${text(TX, y(2), cmd2, { size: SIZE })}</g>${cover(2, cmd2, 'type2')}
@@ -119,6 +119,8 @@ ${chevron(4, 's4')}
 @keyframes type1{0%,${pct(0.8)}%{transform:translateX(0);animation-timing-function:steps(${cmd1.length},end)}${pct(1.7)}%,96%{transform:translateX(${w1}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
 .type2{${anim('type2', T)}}
 @keyframes type2{0%,${pct(3.1)}%{transform:translateX(0);animation-timing-function:steps(${cmd2.length},end)}${pct(4.3)}%,96%{transform:translateX(${w2}px);animation-timing-function:steps(1,end)}100%{transform:translateX(0)}}
+.s0{${anim('s0', T)}}
+@keyframes s0{0%,95%{opacity:1}97%,100%{opacity:0}}
 .s1{${anim('s1', T)}}.s2{${anim('s2', T)}}.s3{${anim('s3', T)}}.s4{${anim('s4', T)}}
 ${show('s1', 2.1)}${show('s2', 2.7)}${show('s3', 4.7)}${show('s4', 5.3)}
 .cursor{${anim('cursor', T)}}

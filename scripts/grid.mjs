@@ -33,7 +33,7 @@ export function drawGrid({ total, weeks }, { freeze } = {}) {
   return panel({
     height: trackY + 14,
     title: 'contributions',
-    right: `${count} in the last year`,
+    right: `${weeks.length} weeks`,
     label: `${count} contributions in the last year, as a calendar of ${weeks.length} weeks. Claude's mascot walks along underneath.`,
     css,
     body: `${columns}\n${mascot}`,
