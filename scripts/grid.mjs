@@ -1,7 +1,7 @@
 // The year: GitHub's contribution calendar, with Claude's mascot walking the
 // track underneath. Each week hops as it passes. Pure function of the data.
 
-import { CLAWD, WALK_CSS, W, anim, n, panel, sprite } from './kit.mjs';
+import { CLAWD, WALK_CSS, W, anim, n, panel, sprite, spriteSize } from './kit.mjs';
 import { C } from './palette.mjs';
 
 // Lightness carries the ramp; the hue is the mascot's.
@@ -17,11 +17,11 @@ export function drawGrid({ total, weeks }, { freeze } = {}) {
     return `<g class="a hop" style="--d:${n(((i + 0.5) / weeks.length) * LAP)}s">${cells}</g>`;
   }).join('\n');
 
-  const trackY = n(top + 7 * pitch + 30);
-  const PIXEL = 2.6;
-  const sw = CLAWD.body[0].length * PIXEL;
+  const PIXEL = 2.4;
+  const { w: sw, h: sh } = spriteSize(CLAWD, PIXEL);
+  const trackY = n(top + 7 * pitch + sh + 8);
   const mascot = `<path d="M${X0} ${trackY + 0.5}H${W - X0}" stroke="${C.dim}" stroke-dasharray="1 5" stroke-linecap="round"/>
-<g class="a walk" transform="translate(${n(W - 2 * X0 - sw / 2)} 0)">${sprite(CLAWD, n(X0 - sw / 2), n(trackY - 6 * PIXEL - 1), PIXEL, C.claude)}</g>`;
+<g class="a walk" transform="translate(${n(W - 2 * X0 - sw / 2)} 0)">${sprite(CLAWD, n(X0 - sw / 2), n(trackY - sh - 1), PIXEL, C.claude)}</g>`;
 
   const css = `${WALK_CSS}
 .hop{${anim('hop', LAP)}}

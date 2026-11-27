@@ -67,33 +67,52 @@ export const anim = (name, duration, extra = 'infinite') => `animation:${name} $
 
 // ---------------------------------------------------------------- sprites
 
-// Claude's mascot, redrawn as pixels from the Claude Code welcome screen.
-// It belongs to Anthropic; it is here because half of this work is done with it.
+// Claude's mascot, decoded pixel for pixel from the block characters of the
+// Claude Code welcome screen:
+//
+//    ▐▛███▜▌
+//   ▝▜█████▛▘
+//     ▘▘ ▝▝
+//
+// A terminal cell is twice as tall as it is wide, so each quarter-block is a
+// tall pixel; every row is doubled here to keep that proportion on a square
+// grid. The mascot belongs to Anthropic.
 export const CLAWD = {
   body: [
-    '..XXXXXXXXXX..',
-    '..XXoXXXXoXX..',
-    'XXXXoXXXXoXXXX',
-    'XXXXXXXXXXXXXX',
-    '..XXXXXXXXXX..',
+    '..XXXXXXXXXXXXX..',
+    '..XXXXXXXXXXXXX..',
+    '..XXoXXXXXXXoXX..',
+    '..XXoXXXXXXXoXX..',
+    'XXXXXXXXXXXXXXXXX',
+    'XXXXXXXXXXXXXXXXX',
+    '..XXXXXXXXXXXXX..',
+    '..XXXXXXXXXXXXX..',
   ],
-  legs: ['..X.X....X.X..', '...X.X..X.X...'],
+  legs: [
+    ['..X.X.......X.X..', '..X.X.......X.X..'],
+    ['...X.X.....X.X...', '...X.X.....X.X...'],
+  ],
 };
 
-// Three stand-ins for the other engines Tower can run. Original shapes.
+// Three stand-ins for the other engines Tower can run. Original shapes, drawn
+// on a coarser grid (`scale`) so they sit at the mascot's size.
 export const BOTS = {
-  box: { body: ['...X..X...', '.XXXXXXXX.', '.XoXXXXoX.', '.XXXXXXXX.', '.XXXXXXXX.'], legs: ['..X....X..', '...X..X...'] },
-  blob: { body: ['..XXXXXX..', '.XXXXXXXX.', 'XXoXXXXoXX', 'XXXXXXXXXX', '.XXXXXXXX.'], legs: ['..X.XX.X..', '.X..XX..X.'] },
-  ears: { body: ['X........X', 'XX......XX', 'XXXXXXXXXX', 'XXoXXXXoXX', '.XXXXXXXX.'], legs: ['..X....X..', '...X..X...'] },
+  box: { scale: 1.6, body: ['...X..X...', '.XXXXXXXX.', '.XoXXXXoX.', '.XXXXXXXX.', '.XXXXXXXX.'], legs: [['..X....X..'], ['...X..X...']] },
+  blob: { scale: 1.6, body: ['..XXXXXX..', '.XXXXXXXX.', 'XXoXXXXoXX', 'XXXXXXXXXX', '.XXXXXXXX.'], legs: [['..X.XX.X..'], ['.X..XX..X.']] },
+  ears: { scale: 1.6, body: ['X........X', 'XX......XX', 'XXXXXXXXXX', 'XXoXXXXoXX', '.XXXXXXXX.'], legs: [['..X....X..'], ['...X..X...']] },
 };
 
-// A sprite whose legs alternate. `cls` names the two leg frames' animation.
-export function sprite(shape, x, y, size, fill, { eye = C.bgDark, walk = true } = {}) {
-  const h = shape.body.length * size;
-  const legs = walk
-    ? `<g class="a legA">${pixels([shape.legs[0]], x, y + h, size, fill)}</g><g class="a legB" opacity="0">${pixels([shape.legs[1]], x, y + h, size, fill)}</g>`
-    : pixels([shape.legs[0]], x, y + h, size, fill);
-  return `${pixels(shape.body, x, y, size, fill)}${pixels(shape.body, x, y, size, eye, 'o')}${legs}`;
+// Width and height of a sprite at a given pixel size.
+export function spriteSize(shape, size) {
+  const px = size * (shape.scale ?? 1);
+  return { w: n(shape.body[0].length * px), h: n((shape.body.length + shape.legs[0].length) * px) };
+}
+
+// A sprite whose feet alternate between two frames.
+export function sprite(shape, x, y, size, fill, { eye = C.bgDark } = {}) {
+  const px = n(size * (shape.scale ?? 1));
+  const ly = y + shape.body.length * px;
+  return `${pixels(shape.body, x, y, px, fill)}${pixels(shape.body, x, y, px, eye, 'o')}<g class="a legA">${pixels(shape.legs[0], x, ly, px, fill)}</g><g class="a legB" opacity="0">${pixels(shape.legs[1], x, ly, px, fill)}</g>`;
 }
 
 // Two-frame walk cycle shared by every sprite.

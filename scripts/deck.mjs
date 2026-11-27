@@ -2,7 +2,7 @@
 // it, and a shell that types two commands. Static data, no dependencies.
 
 import { CUTS } from './config.mjs';
-import { CLAWD, WALK_CSS, W, anim, n, panel, pixels, sprite, text, textWidth } from './kit.mjs';
+import { CLAWD, WALK_CSS, W, anim, n, panel, pixels, sprite, spriteSize, text, textWidth } from './kit.mjs';
 import { C } from './palette.mjs';
 
 const NAME = 'BEAUTIFULREMI';
@@ -98,8 +98,8 @@ ${chevron(4, 's4')}
 <g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0) - 14.5}" width="${n(CH)}" height="18.5" fill="${C.claude}"/></g>`;
 
   // Claude's mascot keeps the shell company: it shuffles its feet and blinks.
-  const PX = 6;
-  const mx = W - 34 - CLAWD.body[0].length * PX, my = y(0) - 20;
+  const PX = 5;
+  const mx = W - 36 - spriteSize(CLAWD, PX).w, my = y(0) - 21;
   const mascot = `<g class="a idle">${sprite(CLAWD, mx, my, PX, C.claude)}<g class="a wink" opacity="0">${pixels(CLAWD.body, mx, my, PX, C.claude, 'o')}</g></g>`;
 
   const w1 = n(textWidth(cmd1, SIZE) + 2), w2 = n(textWidth(cmd2, SIZE) + 2);

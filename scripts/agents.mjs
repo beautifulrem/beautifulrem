@@ -3,7 +3,7 @@
 // own word is never shown in green; only the re-run is. One row ends held.
 // Static data, no dependencies.
 
-import { BOTS, CLAWD, WALK_CSS, W, anim, n, panel, sprite, text } from './kit.mjs';
+import { BOTS, CLAWD, WALK_CSS, W, anim, n, panel, sprite, spriteSize, text } from './kit.mjs';
 import { C } from './palette.mjs';
 
 const ROWS = [
@@ -14,7 +14,7 @@ const ROWS = [
 ];
 
 const T = 12; // seconds per loop
-const PIXEL = 2.6;
+const PIXEL = 2.4;
 
 export function drawAgents({ freeze } = {}) {
   const top = 42, pitch = 48;
@@ -24,7 +24,7 @@ export function drawAgents({ freeze } = {}) {
   const rows = ROWS.map((row, i) => {
     const y = top + i * pitch;
     const mid = y + pitch / 2;
-    const sw = row.shape.body[0].length * PIXEL;
+    const size = spriteSize(row.shape, PIXEL);
     const bar = (cls, fill, scale, on) => `<rect class="a ${cls}" x="${BAR.x}" y="${mid - 3}" width="${BAR.w}" height="6" rx="3" fill="${fill}" opacity="${on ? 1 : 0}"${scale == null ? '' : ` transform="translate(${BAR.x} 0) scale(${scale} 1) translate(${-BAR.x} 0)"`}/>`;
     const status = (cls, s, fill, on) => `<g class="a ${cls}" opacity="${on ? 1 : 0}">${text(SX, mid + 5, s, { size: 14.5, fill })}</g>`;
     const spinner = (cls, stroke) => `<g class="a ${cls}" opacity="0"><circle class="a spin" cx="${IX}" cy="${mid}" r="5.5" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-dasharray="20 14.6"/></g>`;
@@ -33,8 +33,8 @@ export function drawAgents({ freeze } = {}) {
       : `${bar('pD', C.green, null, true)}${status('pD', 'verified', C.green, true)}<path class="a pD" d="M${IX - 5.5} ${mid + 0.5}l3.6 3.6l7 -8" fill="none" stroke="${C.green}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     return `<g style="--d:${-i * 3}s">
 ${i ? `<path d="M16 ${y}H${W - 16}" stroke="${C.line}" opacity="0.6"/>` : ''}
-<g class="a bob">${sprite(row.shape, n(42 - sw / 2), n(mid - 9), PIXEL, row.tint)}</g>
-${text(74, mid + 5.5, row.name, { size: 15.5 })}
+<g class="a bob">${sprite(row.shape, n(42 - size.w / 2), n(mid - size.h / 2), PIXEL, row.tint)}</g>
+${text(76, mid + 5.5, row.name, { size: 15.5 })}
 <rect x="${BAR.x}" y="${mid - 3}" width="${BAR.w}" height="6" rx="3" fill="${C.line}"/>
 ${bar('bA', C.blue, null, false)}${bar('pB', C.yellow, null, false)}${bar('bC', C.purple, null, false)}
 ${status('pA', 'running', C.blue, false)}${status('pB', 'says: done', C.yellow, false)}${status('pC', 're-running checks', C.purple, false)}
