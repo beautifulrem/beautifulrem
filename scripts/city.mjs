@@ -91,7 +91,7 @@ ${walker(BOTS.ears, -7.4, C.cyan, 1.25, 3)}${walker(BOTS.blob, -5.3, C.blue, 1.2
 
   // ---- top right: the total, and two facts about the year
   const R = FULL - 16;
-  const figures = `${odometer(R, 12, year.total.toLocaleString('en-US'), { scale: 3, anchor: 'end', fill: C.claude })}
+  const figures = `${odometer(R, 12, year.total.toLocaleString('en-US'), { scale: 3, anchor: 'end', fill: C.claude, delay: 0.1, dur: 1.2 })}
 ${text(R, 58, 'contributions', { anchor: 'end' })}
 ${text(R, 76, `active days ${String(year.activeDays).padStart(4)}`, { anchor: 'end', fill: C.muted })}
 ${text(R, 92, `best day ${String(year.best).padStart(7)}`, { anchor: 'end', fill: C.muted })}`;
@@ -107,9 +107,8 @@ ${text(R, 92, `best day ${String(year.best).padStart(7)}`, { anchor: 'end', fill
 ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
 <path d="M${cx0} ${cy0 + chh + 0.5}H${cx0 + cw}" stroke="${C.line}"/>
 <path d="${line}L${cx0 + cw} ${cy0 + chh}L${cx0} ${cy0 + chh}z" fill="url(#area)"/>
-<path class="a draw" style="--len:${length}" d="${line}" fill="none" stroke="${C.claude}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${length} ${length}"/>
-<circle class="a ping" cx="${ex}" cy="${ey}" r="2.4" fill="none" stroke="${C.orange}" opacity="0"/>
-<circle cx="${ex}" cy="${ey}" r="2.4" fill="${C.orange}"/>`;
+<path class="a draw" style="--len:${length};--d:.35s" d="${line}" fill="none" stroke="${C.claude}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${length} ${length}"/>
+<circle class="a breathe" cx="${ex}" cy="${ey}" r="2.4" fill="${C.orange}"/>`;
 
   const defs = `${blocks()}${veil}<path id="lid" d="M0 ${n(-2 * B)}L${A} ${-B}L0 0L${-A} ${-B}z" fill="#bfe9ff"/><clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
 <linearGradient id="curtain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></linearGradient>

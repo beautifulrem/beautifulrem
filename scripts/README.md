@@ -56,7 +56,9 @@ node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regula
 - Animation sits behind `prefers-reduced-motion`. With motion off, every panel rests fully drawn.
 - No scripts, no outside fonts or images: GitHub serves SVG under a policy that blocks them.
 - Full panels are 794 units wide and cards 394, both at about 1.065 px per unit on a desktop profile, so a line of text is 15 px tall and the whole profile is about 770 px high. Cards are given a pixel width in `README.md`, so two sit side by side on desktop and they stack on a phone.
-- Entrances play once, when the page loads, and then rest: the shell typing, numbers rolling in, rings and the line chart drawing. Only ambient motion repeats: the cursor, a few twinkling dots, the walk through the city. No running lights.
+- Entrances play once, when the page loads, and then rest. They are short and staggered, never all at once: the display powers on, the shell types at an uneven pace, numbers roll in 60 ms apart and settle, rings and the line chart draw, each language swatch pops a beat after its arc.
+- Only ambient motion repeats, and it stays small: the cursor, a dozen sparks each on its own clock, dots that breathe at different rates, a slow orbit, the walk through the city. No running lights.
+- One set of easing curves (`EASE` in `kit.mjs`): arrivals decelerate, departures accelerate, loops breathe on a sine. Nothing that moves in space is linear except the steady walk.
 - In the city a block never changes shape. It is lowered through the ground, which clips it, and raised again: a small lift before the drop, a fast drop, a slower rise that overshoots and settles, then a glint on the roof. The days of a week follow one another by 50 ms.
 - Depth in the city is the painter's algorithm, because SVG has no depth buffer: weeks are drawn far to near and the curtain of light exists once per week, in between, with only the copy at its current depth visible. Blocks nearer the viewer cover it; blocks behind show through it.
 

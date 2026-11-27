@@ -1,5 +1,5 @@
 // Shared parts of every panel: the frame, text set in GohuFont uni14, pixel
-// art, rolling numbers and the animation plumbing.
+// art, rolling numbers, the easing curves and the animation plumbing.
 // No dependencies.
 
 import { readFileSync } from 'node:fs';
@@ -61,18 +61,21 @@ export function text(x, y, s, { scale = 1, fill = C.fg, anchor = 'start', cls, s
 
 // A number that rolls into place like a counter. Digits sit in a clipped cell
 // and a strip of numerals slides through it; at rest the strip shows the value.
-export function odometer(x, y, value, { scale = 1, fill = C.fg, anchor = 'start', delay = 0 } = {}) {
+export function odometer(x, y, value, { scale = 1, fill = C.fg, anchor = 'start', delay = 0, dur } = {}) {
   const chars = [...String(value)];
   const cw = CW * scale, ch = CH * scale;
   if (anchor === 'end') x -= chars.length * cw;
   else if (anchor === 'middle') x -= (chars.length * cw) / 2;
+  let digit = 0;
   return chars.map((c, i) => {
     const cx = n(x + i * cw);
     if (!/\d/.test(c)) return text(cx, y, c, { scale, fill });
     const strip = [...'0123456789', ...'0123456789'.slice(0, Number(c) + 1)];
     const to = n(-(strip.length - 1) * ch);
-    const cells = strip.map((digit, k) => `<use href="#${glyphId(digit)}" y="${k * CH}"/>`).join('');
-    return `<svg x="${cx}" y="${n(y)}" width="${n(cw)}" height="${n(ch)}"><g class="a roll" style="--to:${to}px;--d:${n(0.3 + delay + i * 0.09)}s" transform="translate(0 ${to})"><g${scale === 1 ? '' : ` transform="scale(${scale})"`} fill="${fill}">${cells}</g></g></svg>`;
+    const cells = strip.map((glyphChar, k) => `<use href="#${glyphId(glyphChar)}" y="${k * CH}"/>`).join('');
+    // digits land left to right, 40 ms apart
+    const style = `--to:${to}px;--d:${n(delay + digit++ * 0.04)}s${dur ? `;animation-duration:${dur}s` : ''}`;
+    return `<svg x="${cx}" y="${n(y)}" width="${n(cw)}" height="${n(ch)}"><g class="a roll" style="${style}" transform="translate(0 ${to})"><g${scale === 1 ? '' : ` transform="scale(${scale})"`} fill="${fill}">${cells}</g></g></svg>`;
   }).join('');
 }
 
@@ -91,15 +94,28 @@ export function pixels(rows, x, y, size, fill, key = 'X') {
 // fully drawn state.
 export const anim = (name, duration, extra = 'infinite') => `animation:${name} ${duration}s ${extra};animation-delay:calc(var(--d,0s) - var(--t,0s))`;
 
-// Entrances play once, when the image loads, and then rest: numbers roll in,
-// rings and lines draw themselves. Ambient motion (a pulse, a slow orbit, a
-// blinking cursor) repeats.
-const SHARED_CSS = `.roll{${anim('roll', 1.9, 'cubic-bezier(.15,.75,.25,1) 1 backwards')}}
-@keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--to))}}
-.ping{transform-box:fill-box;transform-origin:center;${anim('ping', 4, 'ease-out infinite')}}
-@keyframes ping{0%{transform:scale(1);opacity:.55}60%,100%{transform:scale(2.6);opacity:0}}
-.draw{${anim('draw', 1.8, 'cubic-bezier(.3,.6,.3,1) 1 backwards')}}
+// One set of curves for every panel. Things arriving decelerate, things leaving
+// accelerate, things that loop breathe on a sine. Nothing that moves is linear.
+export const EASE = {
+  out: 'cubic-bezier(.16,1,.3,1)', // arrivals
+  in: 'cubic-bezier(.3,0,1,1)', // departures
+  inOut: 'cubic-bezier(.4,0,.2,1)', // on-screen moves
+  sine: 'cubic-bezier(.37,0,.63,1)', // loops
+  back: 'cubic-bezier(.175,.885,.32,1.275)', // a small pop
+};
+
+// Entrances play once, when the image loads, and then rest: numbers roll in and
+// settle, rings and lines draw themselves, swatches pop. They are short (under
+// a second) and staggered by tens of milliseconds, never all at once.
+// Ambient motion repeats, small and slow: a dot that breathes, a slow orbit.
+const SHARED_CSS = `.roll{${anim('roll', 0.9, `${EASE.out} 1 backwards`)}}
+@keyframes roll{from{transform:translateY(0)}82%{transform:translateY(calc(var(--to) - 1.2px))}to{transform:translateY(var(--to))}}
+.draw{${anim('draw', 0.9, `${EASE.out} 1 backwards`)}}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.pop{transform-box:fill-box;transform-origin:center;${anim('pop', 0.35, `${EASE.back} 1 backwards`)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.breathe{transform-box:fill-box;transform-origin:center;${anim('breathe', 2.6, `${EASE.sine} infinite`)}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
 .legA{${anim('legA', 0.44, 'steps(1) infinite')}}.legB{${anim('legB', 0.44, 'steps(1) infinite')}}
 @keyframes legA{0%{opacity:1}50%{opacity:0}}@keyframes legB{0%{opacity:0}50%{opacity:1}}`;
 

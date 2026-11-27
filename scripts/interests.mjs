@@ -2,7 +2,7 @@
 // turn, slowly. A small network sits at the end with a few signals crossing it.
 
 import { INTERESTS } from './config.mjs';
-import { FULL, anim, frame, n, text, textWidth } from './kit.mjs';
+import { EASE, FULL, anim, frame, n, text, textWidth } from './kit.mjs';
 import { icon } from './icons.mjs';
 import { C } from './palette.mjs';
 
@@ -39,10 +39,11 @@ ${icon(item.icon, x + 8, Y + 5, item.tint, 12)}${text(x + 26, Y + 4, item.text)}
   });
   const net = `<path d="${edges}" stroke="${C.line}" stroke-width="0.9" fill="none"/>${signals}${nodes}`;
 
-  const css = `.chip{${anim('chip', 8, 'ease-in-out infinite')}}
-@keyframes chip{0%,30%,100%{opacity:.3}12%{opacity:1}}
-.signal{${anim('signal', 5, 'linear infinite')}}
-@keyframes signal{0%{transform:translate(0,0);opacity:0}8%,40%{opacity:.9}48%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}`;
+  // The outlines breathe in turn. A signal eases out of one node and into the next.
+  const css = `.chip{${anim('chip', 8, `${EASE.sine} infinite`)}}
+@keyframes chip{0%,40%,100%{opacity:.35}18%{opacity:.95}}
+.signal{${anim('signal', 5, `${EASE.inOut} infinite`)}}
+@keyframes signal{0%{transform:translate(0,0);opacity:0}6%{opacity:.9}34%{opacity:.9}40%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}`;
 
   return frame({
     width: FULL,
