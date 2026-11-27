@@ -28,7 +28,8 @@ A Sakura Macaron visual pack for the [Pi](https://pi.dev) coding agent: a pastel
 
 **Elsewhere**<br>
 Patches merged upstream: macOS support and five more in [AiNiee](https://github.com/NEKOparapa/AiNiee/pulls?q=is%3Apr+author%3Abeautifulrem+is%3Amerged), two in [Anima-Standalone-Trainer](https://github.com/gazingstars123/Anima-Standalone-Trainer/pulls?q=is%3Apr+author%3Abeautifulrem+is%3Amerged), and one each in [sd-webui-forge-classic](https://github.com/Haoming02/sd-webui-forge-classic/pull/1381), [Kaku](https://github.com/tw93/Kaku/pull/282) and [Pake](https://github.com/tw93/Pake/pull/967).<br>
-Six hackathon builds in 2026: [zeceipt](https://github.com/beautifulrem/zeceipt), [regent](https://github.com/beautifulrem/regent), [PactFuse](https://github.com/beautifulrem/PactFuse), [playbook-redline](https://github.com/beautifulrem/playbook-redline), [flapvenue](https://github.com/beautifulrem/flapvenue) and [Nulla](https://github.com/beautifulrem/Nulla). Mostly gates and receipts, for making an agent or a wallet show evidence before money moves.
+Six hackathon builds in 2026: [zeceipt](https://github.com/beautifulrem/zeceipt), [regent](https://github.com/beautifulrem/regent), [PactFuse](https://github.com/beautifulrem/PactFuse), [playbook-redline](https://github.com/beautifulrem/playbook-redline), [flapvenue](https://github.com/beautifulrem/flapvenue) and [Nulla](https://github.com/beautifulrem/Nulla). Mostly gates and receipts, for making an agent or a wallet show evidence before money moves.<br>
+[FinSight](https://github.com/beautifulrem/FinSight), a team project: a research agent for China A-shares that checks every number in its answer against the evidence it cites. Written up as a chapter in *Digitalization and Management Innovation V* (IOS Press, 2026), [doi:10.3233/FAIA261107](https://doi.org/10.3233/FAIA261107).
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/timesheet-dark.svg">
