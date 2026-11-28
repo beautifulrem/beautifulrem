@@ -14,7 +14,7 @@ The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. E
 | `icons.mjs` | The Octicons in use |
 | `gohu.json` | GohuFont uni14 as 8 × 14 bitmaps |
 | `palette.mjs` | The two themes: Tokyo Night for dark pages, its day variant for light ones, plus Claude's orange |
-| `config.mjs` | The account, the motto, the four projects, the interests; tints are names of palette colours |
+| `config.mjs` | The account, the motto, the four project cards, what `ls work/` lists, the interests; tints are names of palette colours |
 | `check.mjs` | Fails if a panel could not render on github.com |
 
 ## Redraw

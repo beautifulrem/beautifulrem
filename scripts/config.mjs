@@ -5,13 +5,22 @@ export const OWNER = 'beautifulrem';
 // The line the shell prints for `whoami`.
 export const MOTTO = 'vibe coding toward the apocalypse.';
 
-// The four project cards, in order. `tint` names a colour of the palette; it
-// colours the card and the name in the shell listing.
+// The four project cards, in order. `tint` names a colour of the palette.
 export const PROJECTS = [
   { name: 'tower', blurb: 'Goal-first agent systems', tag: 'Agent Systems', tint: 'purple' },
   { name: 'forge-neo-remi', blurb: 'Image generation workspace', tag: 'Generative AI', tint: 'blue' },
-  { name: 'pi-sakura-cyberdeck', blurb: 'Developer agent experience', tag: 'Developer Tools', tint: 'red' },
+  { name: 'tdl-next', blurb: 'Telegram file transfers', tag: 'Command-Line Tools', tint: 'cyan' },
   { name: 'iwara-search', blurb: 'Search and discovery', tag: 'Information Retrieval', tint: 'green' },
+];
+
+// What `ls work/` prints in the shell, in order. A name with a card takes the
+// card's tint; one without says its own.
+export const LISTING = [
+  { name: 'tower' },
+  { name: 'forge-neo-remi' },
+  { name: 'pi-sakura-cyberdeck', tint: 'red' },
+  { name: 'iwara-search' },
+  { name: 'tdl-next' },
 ];
 
 // The chips on the last panel. `icon` is a name from icons.mjs.

@@ -18,7 +18,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drawCard } from './card.mjs';
 import { drawCity } from './city.mjs';
-import { LANGUAGE_TINTS, OWNER, PROJECTS } from './config.mjs';
+import { LANGUAGE_TINTS, LISTING, OWNER, PROJECTS } from './config.mjs';
 import { drawDeck } from './deck.mjs';
 import { drawInterests } from './interests.mjs';
 import { setTheme } from './palette.mjs';
@@ -55,7 +55,7 @@ if (repos.length === 100) throw new Error('More than 100 repositories: add pagin
 const own = repos.filter((repo) => !repo.fork);
 
 const stars = new Map(repos.map((repo) => [repo.name, repo.stargazers_count]));
-for (const { name } of PROJECTS) if (!stars.has(name)) throw new Error(`${name} is not a public repository of ${OWNER}`);
+for (const { name } of [...PROJECTS, ...LISTING]) if (!stars.has(name)) throw new Error(`${name} is not a public repository of ${OWNER}`);
 
 // Languages by bytes, summed over the repositories that are not forks.
 const bytes = new Map();

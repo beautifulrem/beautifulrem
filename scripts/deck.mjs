@@ -2,7 +2,7 @@
 // that powers on once, and a shell that types two commands at a human pace.
 // One gleam crosses the name when the shell is done. Static data, no dependencies.
 
-import { MOTTO, PROJECTS } from './config.mjs';
+import { LISTING, MOTTO, PROJECTS } from './config.mjs';
 import { CH, CW, EASE, FULL, anim, frame, glyph, n, text, textWidth } from './kit.mjs';
 import { C } from './palette.mjs';
 
@@ -64,7 +64,8 @@ ${twinkle}
   const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 0.5}" y="${y(line)}" width="${textWidth(s) + 1}" height="${CH}" fill="${C.bg}" transform="translate(${textWidth(s) + 1} 0)"/>`;
 
   let lx = X;
-  const listing = [...PROJECTS.map((p) => [p.name, C[p.tint]]), ['....', C.muted]].map(([word, fill], k) => {
+  const tintOf = ({ name, tint }) => C[tint ?? PROJECTS.find((p) => p.name === name).tint];
+  const listing = [...LISTING.map((item) => [item.name, tintOf(item)]), ['....', C.muted]].map(([word, fill], k) => {
     const out = `<g class="a ls" style="--k:${k}">${text(lx, y(3), word, { fill })}</g>`;
     lx += textWidth(word) + CW * 2;
     return out;
@@ -120,7 +121,7 @@ ${once('s1', OUT1)}${once('s2', P2)}${once('s4', END)}
     width: FULL,
     height,
     title: 'remi@hong-kong: ~',
-    label: `beautifulremi. A terminal: whoami prints “${MOTTO}”; ls work/ lists ${PROJECTS.map((p) => p.name).join(', ')} and more.`,
+    label: `beautifulremi. A terminal: whoami prints “${MOTTO}”; ls work/ lists ${LISTING.map((item) => item.name).join(', ')} and more.`,
     css,
     defs,
     body: `${band}\n${shell}`,
