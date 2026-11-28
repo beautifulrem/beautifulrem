@@ -5,13 +5,14 @@
 // It fails if an SVG could not load through GitHub's image pipeline
 // (malformed, scripted, or reaching for an outside resource), if an animation
 // would leave a panel blank for someone who has motion turned off, if
-// README.md points at a missing or third-party image, or if a text colour is
-// too faint on the panel background.
+// README.md points at a missing or third-party image, if a panel lacks its
+// light or dark twin, or if a text colour is too faint on the panel background
+// of its theme.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { C, contrast } from './palette.mjs';
+import { LETTERING, THEMES, contrast } from './palette.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
@@ -66,7 +67,9 @@ for (const file of svgs) {
 
 const readme = readFileSync(resolve(root, 'README.md'), 'utf8');
 
-const images = [...readme.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g), ...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)].map((m) => m[1]);
+// Everything the page can load: the <img> a dark page gets, the <source> a
+// light page gets, and Markdown images.
+const images = [...readme.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g), ...readme.matchAll(/<source\b[^>]*\bsrcset="([^"]+)"/g), ...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)].map((m) => m[1]);
 if (images.length === 0) fail('README.md shows no panel');
 for (const src of images) {
   if (/^[a-z]+:/i.test(src)) fail(`README.md: image ${src} is loaded from another host`);
@@ -75,16 +78,33 @@ for (const src of images) {
 for (const file of svgs) if (!images.includes(`assets/${file}`)) fail(`assets/${file} is not shown in README.md`);
 for (const [tag] of readme.matchAll(/<img\b[^>]*>/g)) if (!/\balt="[^"]+"/.test(tag)) fail(`README.md: an <img> has no alt text (${tag.slice(0, 50)})`);
 
+// Each panel exists twice, name.svg for dark pages and name-light.svg for light
+// ones, and README.md pairs them in one <picture>: the light file offered to
+// light pages, the dark file as the <img>.
+const twin = (file) => (file.endsWith('-light.svg') ? file.replace(/-light\.svg$/, '.svg') : file.replace(/\.svg$/, '-light.svg'));
+for (const file of svgs) if (!svgs.includes(twin(file))) fail(`assets/${file} has no twin assets/${twin(file)}`);
+const pictures = [...readme.matchAll(/<picture>\s*<source media="\(prefers-color-scheme: light\)" srcset="([^"]+)">\s*<img\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/picture>/g)];
+for (const [, lightSrc, darkSrc] of pictures) if (lightSrc !== twin(darkSrc) || darkSrc.endsWith('-light.svg')) fail(`README.md: ${lightSrc} is not the light twin of ${darkSrc}`);
+if (pictures.length * 2 !== images.length) fail('README.md: an image is not inside a <picture> that offers both themes');
+
 for (const [, target] of [...readme.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g), ...readme.matchAll(/href="(?!https?:|#)([^"]+)"/g)]) {
   if (!existsSync(resolve(root, target))) fail(`README.md: link target ${target} does not exist`);
 }
 
 // ---- colour ----------------------------------------------------------------
 
-// Everything used for lettering must reach 4.5:1 on the panel.
-for (const key of ['fg', 'muted', 'blue', 'cyan', 'purple', 'green', 'yellow', 'orange', 'red', 'claude']) {
-  const ratio = contrast(C[key], C.bg);
-  if (ratio < 4.5) fail(`${key} is ${ratio.toFixed(2)}:1 on the panel, needs 4.5`);
+// Everything used for lettering must reach 4.5:1 on the panel of its theme.
+// The lit name is large lettering: 3:1. The mascot's orange is a fixed colour
+// on a shape: 2.5:1.
+for (const [name, theme] of Object.entries(THEMES)) {
+  for (const key of LETTERING) {
+    const ratio = contrast(theme[key], theme.bg);
+    if (ratio < 4.5) fail(`${name}: ${key} is ${ratio.toFixed(2)}:1 on the panel, needs 4.5`);
+  }
+  for (const [what, colour, floor] of [['claude', theme.claude, 2.5], ...theme.name.map((c, i) => [`name[${i}]`, c, 3])]) {
+    const ratio = contrast(colour, theme.bg);
+    if (ratio < floor) fail(`${name}: ${what} is ${ratio.toFixed(2)}:1 on the panel, needs ${floor}`);
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -93,4 +113,4 @@ if (problems.length) {
   for (const problem of problems) console.error('✗', problem);
   process.exit(1);
 }
-console.log(`ok: ${svgs.length} panels, ${images.length} image references`);
+console.log(`ok: ${svgs.length / 2} panels in ${Object.keys(THEMES).length} themes, ${images.length} image references`);

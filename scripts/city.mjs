@@ -22,7 +22,7 @@ const A = 10.6, B = 2.9; // half-width and half-height of a tile: a low, wide vi
 const X0 = 152, Y0 = 46; // top corner of the first tile
 const STEPS = [3, 6, 9, 13, 17, 22, 27, 33]; // block heights, shortest to tallest
 const PANEL = 240;
-const ROOF = { FIRST_QUARTILE: '#6b3f2f', SECOND_QUARTILE: '#a85c41', THIRD_QUARTILE: C.claude, FOURTH_QUARTILE: '#ffb890' };
+const LEVELS = ['FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE']; // GitHub's names, quiet to busy
 const LAP = 28; // seconds for one walk down the street, celebration included
 const WALK = 0.86; // the share of a lap spent walking
 // One block's cycle, in seconds from its start. It lifts a little first
@@ -31,8 +31,8 @@ const WALK = 0.86; // the share of a lap spent walking
 const LIFT = 0.14, DOWN = 0.6, LEAD = 1.2, OVER = 1.62, REST = 1.98;
 const DEEP = 8; // walls continue this far below the ground, so a lifted block shows no gap
 
-// A colour mixed towards black.
-const shade = (hex, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+// A colour that keeps the share `k` of itself and takes the rest from `to`.
+const mix = (hex, to, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + parseInt(to.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
 
 export function drawCity(year, { freeze } = {}) {
   const N = year.weeks.length;
@@ -43,14 +43,15 @@ export function drawCity(year, { freeze } = {}) {
   const tall = (count) => STEPS[Math.min(STEPS.length - 1, Math.floor((Math.log1p(count) / Math.log1p(year.best)) * STEPS.length))];
   const used = new Map();
   const block = (day) => {
-    const id = `b${Object.keys(ROOF).indexOf(day.level)}x${tall(day.count)}`;
-    used.set(id, [ROOF[day.level], tall(day.count)]);
+    const level = LEVELS.indexOf(day.level);
+    const id = `b${level}x${tall(day.count)}`;
+    used.set(id, [C.roof[level], tall(day.count)]);
     return id;
   };
   // Each kind of block is drawn once, with its front corner at the origin so
   // it can grow from the ground.
   const blocks = () => [...used].map(([id, [roof, h]]) => {
-    return `<g id="${id}"><path d="M0 ${n(-2 * B - h)}L${A} ${n(-B - h)}L0 ${-h}L${-A} ${n(-B - h)}z" fill="${roof}"/><path d="M${-A} ${n(-B - h)}L0 ${-h}V${DEEP}L${-A} ${n(DEEP - B)}z" fill="${shade(roof, 0.66)}"/><path d="M${A} ${n(-B - h)}L0 ${-h}V${DEEP}L${A} ${n(DEEP - B)}z" fill="${shade(roof, 0.44)}"/></g>`;
+    return `<g id="${id}"><path d="M0 ${n(-2 * B - h)}L${A} ${n(-B - h)}L0 ${-h}L${-A} ${n(-B - h)}z" fill="${roof}"/><path d="M${-A} ${n(-B - h)}L0 ${-h}V${DEEP}L${-A} ${n(DEEP - B)}z" fill="${mix(roof, C.wall.to, C.wall.left)}"/><path d="M${A} ${n(-B - h)}L0 ${-h}V${DEEP}L${A} ${n(DEEP - B)}z" fill="${mix(roof, C.wall.to, C.wall.right)}"/></g>`;
   }).join('');
 
   let ground = '';
@@ -77,13 +78,13 @@ export function drawCity(year, { freeze } = {}) {
   // The curtain stands on the centre line of a week and fades out upwards.
   const c0 = [n(X0 + A / 2), n(Y0 + B / 2)], c1 = [n(X0 + A / 2 - 7 * A), n(Y0 + B / 2 + 7 * B)];
   const CURTAIN = 46;
-  const veil = `<g id="veil"><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}v${-CURTAIN}L${c0[0]} ${n(c0[1] - CURTAIN)}z" fill="url(#curtain)"/><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}" stroke="${C.cyan}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  const veil = `<g id="veil"><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}v${-CURTAIN}L${c0[0]} ${n(c0[1] - CURTAIN)}z" fill="url(#curtain)"/><path d="M${c0[0]} ${c0[1]}L${c1[0]} ${c1[1]}" stroke="${C.beam}" stroke-width="1.2" stroke-linecap="round"/></g>`;
   const LANE = 9.2;
   const stand = (k) => [X0 + (k - LANE) * A, Y0 + (k + LANE) * B + B];
   const walker = (shape, k, tint, px, i) => {
     const [x, y] = stand(k);
     const size = spriteSize(shape, px);
-    return `<g class="a hop${shape === CLAWD ? ' cheer' : ''}" style="--d:${n(-i * 0.11)}s">${sprite(shape, n(x - size.w / 2), n(y - size.h), px, tint)}</g>`;
+    return `<g class="a hop${shape === CLAWD ? ' cheer' : ''}" style="--d:${n(-i * 0.11)}s">${sprite(shape, n(x - size.w / 2), n(y - size.h), px, tint, { eye: shape === CLAWD ? C.eye : C.botEye })}</g>`;
   };
   const parade = `<g class="a march" transform="translate(${DX} ${DY})"><g class="a fade">
 ${walker(BOTS.ears, -7.4, C.cyan, 1.25, 3)}${walker(BOTS.blob, -5.3, C.blue, 1.25, 2)}${walker(BOTS.box, -3.2, C.purple, 1.25, 1)}${walker(CLAWD, 0.5, C.claude, 2, 0)}
@@ -91,7 +92,7 @@ ${walker(BOTS.ears, -7.4, C.cyan, 1.25, 3)}${walker(BOTS.blob, -5.3, C.blue, 1.2
 
   // ---- top right: the total, and two facts about the year
   const R = FULL - 16;
-  const figures = `${odometer(R, 12, year.total.toLocaleString('en-US'), { scale: 3, anchor: 'end', fill: C.claude, delay: 0.1, dur: 1.2 })}
+  const figures = `${odometer(R, 12, year.total.toLocaleString('en-US'), { scale: 3, anchor: 'end', fill: C.ink, delay: 0.1, dur: 1.2 })}
 ${text(R, 58, 'contributions', { anchor: 'end' })}
 ${text(R, 76, `active days ${String(year.activeDays).padStart(4)}`, { anchor: 'end', fill: C.muted })}
 ${text(R, 92, `best day ${String(year.best).padStart(7)}`, { anchor: 'end', fill: C.muted })}`;
@@ -107,11 +108,11 @@ ${text(R, 92, `best day ${String(year.best).padStart(7)}`, { anchor: 'end', fill
 ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
 <path d="M${cx0} ${cy0 + chh + 0.5}H${cx0 + cw}" stroke="${C.line}"/>
 <path d="${line}L${cx0 + cw} ${cy0 + chh}L${cx0} ${cy0 + chh}z" fill="url(#area)"/>
-<path class="a draw" style="--len:${length};--d:.35s" d="${line}" fill="none" stroke="${C.claude}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${length} ${length}"/>
+<path class="a draw" style="--len:${length};--d:.35s" d="${line}" fill="none" stroke="${C.ink}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${length} ${length}"/>
 <circle class="a breathe" cx="${ex}" cy="${ey}" r="2.4" fill="${C.orange}"/>`;
 
-  const defs = `${blocks()}${veil}<path id="lid" d="M0 ${n(-2 * B)}L${A} ${-B}L0 0L${-A} ${-B}z" fill="#bfe9ff"/><clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
-<linearGradient id="curtain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></linearGradient>
+  const defs = `${blocks()}${veil}<path id="lid" d="M0 ${n(-2 * B)}L${A} ${-B}L0 0L${-A} ${-B}z" fill="${C.lid}"/><clipPath id="above"><path d="M${-A - 0.5} ${-B}L0 0.4L${A + 0.5} ${-B}V-80H${-A - 0.5}z"/></clipPath>
+<linearGradient id="curtain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.beam}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.beam}" stop-opacity="0"/></linearGradient>
 <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.claude}" stop-opacity="0.34"/><stop offset="1" stop-color="${C.claude}" stop-opacity="0"/></linearGradient>`;
   const pct = (share) => n(share * 100);
   const at = (seconds) => n((seconds / LAP) * 100); // a moment of a block's cycle, as a percentage of the lap
@@ -142,17 +143,17 @@ ${text(cx0 + cw, 158, `peak ${peak}`, { anchor: 'end', fill: C.muted })}
   // The light the curtain throws on the ground, under every block.
   const g0 = (o) => [n(X0 + A / 2 + o * A), n(Y0 + B / 2 + o * B)];
   const band = (from, to) => `M${g0(from).join(' ')}L${g0(to).join(' ')}l${n(-7 * A)} ${n(7 * B)}L${n(g0(from)[0] - 7 * A)} ${n(g0(from)[1] + 7 * B)}z`;
-  const glow = `<g class="a walk"><g class="a glow" opacity="0"><path d="${band(-1.6, 0.9)}" fill="${C.cyan}" fill-opacity="0.05"/><path d="${band(-0.6, 0.4)}" fill="${C.cyan}" fill-opacity="0.09"/></g></g>`;
+  const glow = `<g class="a walk"><g class="a glow" opacity="0"><path d="${band(-1.6, 0.9)}" fill="${C.beam}" fill-opacity="0.05"/><path d="${band(-0.6, 0.4)}" fill="${C.beam}" fill-opacity="0.09"/></g></g>`;
 
   const count = year.total.toLocaleString('en-US');
   return frame({
     width: FULL,
     height: PANEL,
-    head: { icon: icon('calendar', 10, 6, C.claude, 13), text: 'contributions' },
+    head: { icon: icon('calendar', 10, 6, C.ink, 13), text: 'contributions' },
     label: `${count} contributions in ${N} weeks, drawn as a city of blocks, one per day. Active on ${year.activeDays} days; the busiest day had ${year.best}. Claude's mascot walks the street in front, smiling.`,
     css,
     defs,
-    body: `<path d="${ground}" fill="#1f2335" stroke="${C.bg}" stroke-width="0.7"/>
+    body: `<path d="${ground}" fill="${C.ground}" stroke="${C.bg}" stroke-width="0.7"/>
 ${glow}
 ${city}${figures}
 ${chart}

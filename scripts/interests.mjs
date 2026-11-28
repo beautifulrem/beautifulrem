@@ -12,8 +12,8 @@ export function drawInterests({ freeze } = {}) {
   const chips = INTERESTS.map((item, i) => {
     const w = 8 + 12 + 6 + textWidth(item.text) + 9;
     const chip = `<rect x="${x + 0.5}" y="${Y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="${C.bgDark}" stroke="${C.line}"/>
-<rect class="a chip" style="--d:${n(-i * 2)}s" x="${x + 0.5}" y="${Y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="none" stroke="${item.tint}" opacity="0.5"/>
-${icon(item.icon, x + 8, Y + 5, item.tint, 12)}${text(x + 26, Y + 4, item.text)}`;
+<rect class="a chip" style="--d:${n(-i * 2)}s" x="${x + 0.5}" y="${Y + 0.5}" width="${w - 1}" height="21" rx="10.5" fill="none" stroke="${C[item.tint]}" opacity="0.5"/>
+${icon(item.icon, x + 8, Y + 5, C[item.tint], 12)}${text(x + 26, Y + 4, item.text)}`;
     x += w + 10;
     return chip;
   }).join('\n');
@@ -28,7 +28,7 @@ ${icon(item.icon, x + 8, Y + 5, item.tint, 12)}${text(x + 26, Y + 4, item.text)}
   layers.forEach((size, l) => {
     for (let k = 0; k < size; k++) {
       const [nx0, ny0] = node(l, k);
-      nodes += `<circle cx="${nx0}" cy="${ny0}" r="2.6" fill="${C.bg}" stroke="${[C.purple, C.cyan, C.claude][l]}" stroke-width="1.4"/>`;
+      nodes += `<circle cx="${nx0}" cy="${ny0}" r="2.6" fill="${C.bg}" stroke="${[C.purple, C.cyan, C.ink][l]}" stroke-width="1.4"/>`;
       if (l === layers.length - 1) continue;
       for (let m = 0; m < layers[l + 1]; m++) {
         const [nx, ny] = node(l + 1, m);

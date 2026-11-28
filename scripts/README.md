@@ -1,6 +1,6 @@
 # Maintaining the profile
 
-The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. All of them are drawn by the scripts here. Nothing is loaded from a third-party service and there is nothing to install.
+The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. Each exists twice: `name.svg` for dark pages and `name-light.svg` for light ones. All of them are drawn by the scripts here. Nothing is loaded from a third-party service and there is nothing to install.
 
 | File | What it draws |
 |---|---|
@@ -13,8 +13,8 @@ The profile is nine animated SVG panels in `assets/`, laid out by `README.md`. A
 | `kit.mjs` | Frame, Gohu text, rolling numbers, sprites, animation plumbing |
 | `icons.mjs` | The Octicons in use |
 | `gohu.json` | GohuFont uni14 as 8 × 14 bitmaps |
-| `palette.mjs` | Tokyo Night plus Claude's orange |
-| `config.mjs` | The account, the motto, the four projects, the interests |
+| `palette.mjs` | The two themes: Tokyo Night for dark pages, its day variant for light ones, plus Claude's orange |
+| `config.mjs` | The account, the motto, the four projects, the interests; tints are names of palette colours |
 | `check.mjs` | Fails if a panel could not render on github.com |
 
 ## Redraw
@@ -50,6 +50,10 @@ npm install --no-save opentype.js
 ```bash
 node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regular.ttf
 ```
+
+## Light and dark
+
+`README.md` wraps every panel in a `<picture>`: the light file is offered to light pages and the dark file is the `<img>`. GitHub picks by the visitor's GitHub theme, not only by the system setting. Both sets come from the same drawing code; `palette.mjs` holds what differs. On the light panel dark things are the lit ones: the busiest day is the deepest roof, the gleam on the name is a deeper orange, and the dots do not glow. Lettering colours are checked at 4.5:1 against the panel of their own theme, so a colour added to one theme needs its counterpart in the other.
 
 ## Rules the panels follow
 

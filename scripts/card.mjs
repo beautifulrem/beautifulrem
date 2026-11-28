@@ -6,7 +6,8 @@ import { HALF, frame, odometer, text, textWidth } from './kit.mjs';
 import { icon } from './icons.mjs';
 import { C } from './palette.mjs';
 
-export function drawCard({ name, blurb, tag, tint }, stars, index, { freeze } = {}) {
+export function drawCard({ name, blurb, tag, tint: key }, stars, index, { freeze } = {}) {
+  const tint = C[key];
   const H = 48;
   const R = HALF - 10;
   const count = stars.toLocaleString('en-US');

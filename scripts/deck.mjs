@@ -47,12 +47,12 @@ export function drawDeck({ freeze } = {}) {
 
   const bandH = n(ROWS * P);
   const defs = `<pattern id="grid" x="${n(gx)}" y="${gy}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="0.8" fill="${C.line}"/></pattern>
-<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${n(gx)}" y1="0" x2="${n(FULL - gx)}" y2="0"><stop offset="0" stop-color="${C.claude}"/><stop offset="0.55" stop-color="${C.orange}"/><stop offset="1" stop-color="${C.yellow}"/></linearGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${n(gx)}" y1="0" x2="${n(FULL - gx)}" y2="0"><stop offset="0" stop-color="${C.name[0]}"/><stop offset="0.55" stop-color="${C.name[1]}"/><stop offset="1" stop-color="${C.name[2]}"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.gleam.colour}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.gleam.colour}" stop-opacity="${C.gleam.strength}"/><stop offset="1" stop-color="${C.gleam.colour}" stop-opacity="0"/></linearGradient>
 <mask id="lit"><g fill="#fff">${dots}</g></mask>`;
   const band = `<rect x="${n(gx)}" y="${gy}" width="${n(COLS * P)}" height="${bandH}" fill="url(#grid)"/>
 ${twinkle}
-<g fill="url(#name)" filter="url(#glow)">${dots}</g>
+<g fill="url(#name)"${C.halo ? ' filter="url(#glow)"' : ''}>${dots}</g>
 <g mask="url(#lit)"><rect class="a sweep" x="${n(gx - 120)}" y="${gy}" width="120" height="${bandH}" fill="url(#shine)" transform="translate(-400 0)"/></g>
 <rect class="a power" x="${n(gx - 2)}" y="${gy - 2}" width="${n(COLS * P + 4)}" height="${n(bandH + 4)}" fill="${C.bg}" transform="scale(0 1)"/>`;
 
@@ -60,11 +60,11 @@ ${twinkle}
   const X = 20, TX = X + CW * 2, LH = 16;
   const y = (line) => n(gy + bandH + 8 + line * LH);
   const cmd1 = 'whoami', cmd2 = 'ls work/';
-  const prompt = (line, cls) => text(X, y(line), '>', { fill: C.claude, cls });
+  const prompt = (line, cls) => text(X, y(line), '>', { fill: C.ink, cls });
   const cover = (line, s, cls) => `<rect class="a ${cls}" x="${TX - 0.5}" y="${y(line)}" width="${textWidth(s) + 1}" height="${CH}" fill="${C.bg}" transform="translate(${textWidth(s) + 1} 0)"/>`;
 
   let lx = X;
-  const listing = [...PROJECTS.map((p) => [p.name, p.tint]), ['....', C.muted]].map(([word, fill], k) => {
+  const listing = [...PROJECTS.map((p) => [p.name, C[p.tint]]), ['....', C.muted]].map(([word, fill], k) => {
     const out = `<g class="a ls" style="--k:${k}">${text(lx, y(3), word, { fill })}</g>`;
     lx += textWidth(word) + CW * 2;
     return out;
@@ -78,7 +78,7 @@ ${prompt(2, 'a s2')}
 <g class="a s2">${text(TX, y(2), cmd2)}</g>${cover(2, cmd2, 'type2')}
 ${listing}
 ${prompt(4, 'a s4')}
-<g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0)}" width="${CW}" height="${CH}" fill="${C.claude}"/></g>`;
+<g class="a cursor" transform="translate(0 ${4 * LH})"><rect class="a blink" x="${TX}" y="${y(0)}" width="${CW}" height="${CH}" fill="${C.ink}"/></g>`;
 
   const height = Math.ceil(y(4) + CH + 7);
   // ---- timeline, in seconds. Everything here plays once.

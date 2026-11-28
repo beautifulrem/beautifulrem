@@ -33,14 +33,14 @@ export function drawOverview(s, { freeze } = {}) {
   const round = 2 * Math.PI * r;
   const ring = `${orbit(cx, cy, r + 8)}
 <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.line}" stroke-width="6"/>
-<circle class="a draw" style="--len:${n(share * round)};--d:.2s" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.claude}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${n(share * round)} ${n(round)}" transform="rotate(-90 ${cx} ${cy})"/>
+<circle class="a draw" style="--len:${n(share * round)};--d:.2s" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${n(share * round)} ${n(round)}" transform="rotate(-90 ${cx} ${cy})"/>
 ${odometer(cx, cy - 7, `${Math.round(share * 100)}%`, { anchor: 'middle', delay: 0.35 })}
 ${text(R, 6, 'PRs merged', { anchor: 'end', fill: C.muted })}`;
 
   return frame({
     width: HALF,
     height: H,
-    head: { icon: icon('pulse', 10, 6, C.claude, 13), text: 'overview' },
+    head: { icon: icon('pulse', 10, 6, C.ink, 13), text: 'overview' },
     label: `Overview: ${fmt(s.stars)} stars, ${fmt(s.commits)} commits in the last year, ${fmt(s.pulls)} of ${fmt(s.pullsOpened)} pull requests merged, ${fmt(s.repos)} public repositories, ${fmt(s.followers)} followers.`,
     css: ORBIT_CSS,
     body: `${list}\n${ring}`,
@@ -54,11 +54,11 @@ export function drawLanguages(languages, { freeze } = {}) {
   let turned = 0;
   const arcs = languages.map((lang, i) => {
     const len = Math.max(lang.share * round - 1.6, 0.6);
-    const arc = `<circle class="a arc" style="--len:${n(len)};--d:${n(0.15 + i * 0.13)}s" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${LANGUAGE_TINTS[i]}" stroke-width="10" stroke-dasharray="${n(len)} ${n(round)}" transform="rotate(${n(turned * 360 - 90)} ${cx} ${cy})"/>`;
+    const arc = `<circle class="a arc" style="--len:${n(len)};--d:${n(0.15 + i * 0.13)}s" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C[LANGUAGE_TINTS[i]]}" stroke-width="10" stroke-dasharray="${n(len)} ${n(round)}" transform="rotate(${n(turned * 360 - 90)} ${cx} ${cy})"/>`;
     turned += lang.share;
     return arc;
   }).join('');
-  const legend = languages.map((lang, i) => `<rect class="a pop" style="--d:${n(0.22 + i * 0.13)}s" x="130" y="${row(i) + 3}" width="8" height="8" rx="2" fill="${LANGUAGE_TINTS[i]}"/>${text(146, row(i), lang.name)}${text(R, row(i), `${Math.round(lang.share * 100)}%`, { anchor: 'end', fill: C.muted })}`).join('\n');
+  const legend = languages.map((lang, i) => `<rect class="a pop" style="--d:${n(0.22 + i * 0.13)}s" x="130" y="${row(i) + 3}" width="8" height="8" rx="2" fill="${C[LANGUAGE_TINTS[i]]}"/>${text(146, row(i), lang.name)}${text(R, row(i), `${Math.round(lang.share * 100)}%`, { anchor: 'end', fill: C.muted })}`).join('\n');
 
   return frame({
     width: HALF,

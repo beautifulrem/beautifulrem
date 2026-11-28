@@ -1,4 +1,5 @@
-// Reads GitHub and draws every panel in assets/. No dependencies; needs
+// Reads GitHub and draws every panel in assets/, once for dark pages
+// (name.svg) and once for light ones (name-light.svg). No dependencies; needs
 // Node 20 or newer and a GitHub token.
 //
 //   GH_TOKEN=$(gh auth token) node scripts/render.mjs    write whatever changed
@@ -20,6 +21,7 @@ import { drawCity } from './city.mjs';
 import { LANGUAGE_TINTS, OWNER, PROJECTS } from './config.mjs';
 import { drawDeck } from './deck.mjs';
 import { drawInterests } from './interests.mjs';
+import { setTheme } from './palette.mjs';
 import { drawLanguages, drawOverview } from './stats.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,16 +100,20 @@ const overview = {
 
 // ---- draw and compare ------------------------------------------------------
 
-const panels = {
-  'deck.svg': drawDeck({ freeze }),
-  'overview.svg': drawOverview(overview, { freeze }),
-  'languages.svg': drawLanguages(languages, { freeze }),
-  'city.svg': drawCity(year, { freeze }),
-  'interests.svg': drawInterests({ freeze }),
-};
-PROJECTS.forEach((project, i) => {
-  panels[`card-${project.name}.svg`] = drawCard(project, stars.get(project.name), i, { freeze });
-});
+// The dark panels keep the plain names; README.md offers the light ones to
+// light pages through <picture>.
+const panels = {};
+for (const [theme, suffix] of [['dark', ''], ['light', '-light']]) {
+  setTheme(theme);
+  panels[`deck${suffix}.svg`] = drawDeck({ freeze });
+  panels[`overview${suffix}.svg`] = drawOverview(overview, { freeze });
+  panels[`languages${suffix}.svg`] = drawLanguages(languages, { freeze });
+  panels[`city${suffix}.svg`] = drawCity(year, { freeze });
+  panels[`interests${suffix}.svg`] = drawInterests({ freeze });
+  PROJECTS.forEach((project, i) => {
+    panels[`card-${project.name}${suffix}.svg`] = drawCard(project, stars.get(project.name), i, { freeze });
+  });
+}
 
 const read = (path) => {
   try {

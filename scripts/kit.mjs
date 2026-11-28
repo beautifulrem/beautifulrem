@@ -205,7 +205,7 @@ export function spriteSize(shape, size) {
 
 // A sprite whose feet alternate between two frames. A shape with a `happy`
 // face shows it at rest; the `.happy` animation decides when it shows in motion.
-export function sprite(shape, x, y, size, fill, { eye = C.bgDark } = {}) {
+export function sprite(shape, x, y, size, fill, { eye = C.eye } = {}) {
   const px = n(size * (shape.scale ?? 1));
   const ly = y + shape.body.length * px;
   const smile = shape.happy
