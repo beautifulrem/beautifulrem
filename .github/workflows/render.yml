@@ -5,7 +5,7 @@ name: render
 
 on:
   schedule:
-    - cron: '23 3 * * 1' # Mondays 03:23 UTC
+    - cron: '23 3 * * *' # every day at 03:23 UTC; GitHub may start it late
   workflow_dispatch:
   push:
     branches: [main]

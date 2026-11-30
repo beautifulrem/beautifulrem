@@ -27,7 +27,7 @@ GH_TOKEN=$(gh auth token) npm run render
 npm run check
 ```
 
-`render` reads stars, followers, pull requests, language sizes and the public contribution calendar, and writes only what changed. If a request fails it writes nothing. The `render` workflow runs the same command every Monday.
+`render` reads stars, followers, pull requests, language sizes and the public contribution calendar, and writes only what changed. If a request fails it writes nothing. The `render` workflow runs the same command every day at 03:23 UTC, so a number on the profile can be up to a day old; run the workflow by hand (Actions, render, Run workflow) to refresh it sooner. GitHub serves the images with a five-minute cache.
 
 To look at a moment of the animation as a still:
 
@@ -75,6 +75,6 @@ node scripts/dev/build-font.mjs ~/Library/Fonts/GohuFontuni14NerdFontMono-Regula
 
 ## Notes
 
-- GitHub disables scheduled workflows after 60 days without repository activity. If the Monday run stops, re-enable it under Actions.
+- GitHub disables scheduled workflows after 60 days without repository activity. If the daily run stops, re-enable it under Actions.
 - A committed SVG can take about five minutes to refresh on the profile page.
 - GitHub assigns each contribution to a day in the timezone of whoever asks. The workflow asks in UTC; a run from your own machine uses your timezone and can move a few blocks by one day. Both are correct; the workflow's version is the one that stays.
